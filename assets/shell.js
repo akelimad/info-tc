@@ -6,7 +6,9 @@
   var B='modules/module2/';
   var SITE=[
     {t:'Module 1 · Systèmes informatiques',p:A+'index.html',seqs:[
-      {t:'Séquence 1 · Information, donnée, traitement',p:A+'seq1_tp/index.html',items:[['TP de la séquence',A+'seq1_tp/tp_module1_systeme_info_version_classe.html']]},
+      {t:'Séquence 1 · Information, donnée, traitement',p:A+'seq1_tp/index.html',items:[
+        ['Codage et unités de l’information',A+'seq1_tp/conv_unité-mesure.html'],
+        ['TP de la séquence',A+'seq1_tp/tp_module1_systeme_info_version_classe.html']]},
       {t:'Séquence 2 · Schéma fonctionnel et connectique',p:A+'seq2_tp/index.html',items:[
         ['Nommer les périphériques',A+'seq2_tp/Names_challenge_peripheriques_podium.html',1],
         ['Schéma fonctionnel',A+'seq2_tp/challenge_peripheriques_podium.html',1],
