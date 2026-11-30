@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 3 — Mini-tableur : formules et fonctions</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+
+<main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
+<script>
+(function(){
+  'use strict';
+  var root=document.getElementById('m2-app'), esc=M2.esc, cells={}, active='D2', mission=0, msg=null;
+  var cols='ABCDEF', rows=8;
+
+  function seed(){
+    cells={};
+    function put(ref,raw){cells[ref]={raw:raw,value:0}}
+    put('A1','Matière');put('B1','Note 1');put('C1','Note 2');put('D1','Moyenne');put('E1','Appréciation');
+    put('A2','Maths');put('B2','12');put('C2','15');
+    put('A3','Français');put('B3','14');put('C3','10');
+    put('A4','Histoire');put('B4','9');put('C4','13');
+    put('A5','SVT');put('B5','16');put('C5','14');
+    put('A6','Total moyennes');put('A7','Note max');put('A8','Note min');
+    ['D2','D3','D4','D5','B6','B7','B8'].forEach(function(r){put(r,'')});
+    refresh();
+  }
+  function colNum(s){var n=0;for(var i=0;i<s.length;i++)n=n*26+(s.charCodeAt(i)-64);return n}
+  function colStr(n){var s='';while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+  function parseRef(t){var m=String(t).replace(/\$/g,'').match(/^([A-Za-z]{1,2})(\d+)$/);return m?{c:m[1].toUpperCase(),r:parseInt(m[2],10)}:null}
+  function rangeRefs(r){var p=r.split(':');if(p.length<2)return [];var a=parseRef(p[0]),b=parseRef(p[1]);if(!a||!b)return [];var out=[];for(var c=Math.min(colNum(a.c),colNum(b.c));c<=Math.max(colNum(a.c),colNum(b.c));c++)for(var n=Math.min(a.r,b.r);n<=Math.max(a.r,b.r);n++)out.push(colStr(c)+n);return out}
+  function rawVal(ref){var v=cells[ref]?cells[ref].value:0;return typeof v==='number'?v:0}
+  function evaluate(raw){
+    if(raw===null||raw===undefined)return 0;
+    var f=String(raw).trim();if(!f)return '';
+    if(f.charAt(0)!=='='){var n=parseFloat(f.replace(',','.'));return isNaN(n)?f:n}
+    var e=f.slice(1).replace(/\s+/g,'').replace(/;/g,':').toUpperCase();
+    var m=e.match(/^(SOMME|SUM|MOYENNE|AVERAGE|MAX|MIN)\((.+)\)$/);
+    if(m){
+      var nums=[];
+      m[2].split(',').forEach(function(a){
+        if(a.indexOf(':')>=0)rangeRefs(a).forEach(function(r){nums.push(rawVal(r))});
+        else{var p=parseRef(a);nums.push(p?rawVal(p.c+p.r):(parseFloat(a)||0))}
+      });
+      if(!nums.length)return NaN;
+      var sum=nums.reduce(function(a,b){return a+b},0);
+      if(m[1]==='SOMME'||m[1]==='SUM')return sum;
+      if(m[1]==='MOYENNE'||m[1]==='AVERAGE')return sum/nums.length;
+      return m[1]==='MAX'?Math.max.apply(null,nums):Math.min.apply(null,nums);
+    }
+    e=e.replace(/(\$?)([A-Z]{1,2})(\$?)(\d+)/g,function(all,d1,c,d2,r){var v=rawVal(c+r);return isNaN(v)?'0':String(v)});
+    if(!/^[0-9+\-*/().]+$/.test(e))return NaN;
+    try{var v=Function('return ('+e+')')();return isFinite(v)?v:NaN}catch(err){return NaN}
+  }
+  function refresh(){
+    for(var r=1;r<=rows;r++)for(var c=0;c<cols.length;c++){var ref=cols[c]+r;if(cells[ref])cells[ref].value=evaluate(cells[ref].raw)}
+  }
+  function val(ref){return cells[ref]?cells[ref].value:NaN}
+  function nf(ref){return String(cells[ref]?cells[ref].raw:'').replace(/^\s*=/,'').replace(/\s+/g,'').replace(/;/g,':').toUpperCase()}
+  function near(a,b){return Math.abs(a-b)<0.00001}
+  var missions=[
+    {label:'En D2 : =MOYENNE(B2:C2) → 13,5',test:function(){return near(val('D2'),13.5)&&/^(MOYENNE|AVERAGE)\(B2:C2\)$/.test(nf('D2'))}},
+    {label:'Recopie la formule jusqu\'en D5',test:function(){return near(val('D3'),12)&&near(val('D4'),11)&&near(val('D5'),15)&&/^MOYENNE\(B3:C3\)$/.test(nf('D3'))}},
+    {label:'En B6 : =SOMME(D2:D5) → 51,5',test:function(){return near(val('B6'),51.5)&&/^(SOMME|SUM)\(D2:D5\)$/.test(nf('B6'))}},
+    {label:'En B7 : =MAX(D2:D5) → 15 (la plus grande moyenne)',test:function(){return near(val('B7'),15)&&/^MAX\(D2:D5\)$/.test(nf('B7'))}},
+    {label:'En B8 : =MIN(D2:D5) → 11 (la plus petite moyenne)',test:function(){return near(val('B8'),11)&&/^MIN\(D2:D5\)$/.test(nf('B8'))}}
+  ];
+  function check(){
+    if(mission>=missions.length)return;
+    if(missions[mission].test()){msg={ok:true,text:'✔ Mission réussie : '+missions[mission].label};mission++}
+  }
+  function fmt(v){
+    if(typeof v==='number')return isNaN(v)?'#VALEUR!':(Math.round(v*100)/100).toString().replace('.',',');
+    return esc(v);
+  }
+  function build(){
+    root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 1 • Mini-tableur interactif</div>'+
+      '<div class="m2-title">Carnet de notes : 5 missions avec formules</div>'+
+      '<p class="m2-sub">Clique sur une cellule, tape la formule dans la barre puis valide. Les fonctions <span class="m2-cellref">MOYENNE</span>, <span class="m2-cellref">SOMME</span>, <span class="m2-cellref">MAX</span> et <span class="m2-cellref">MIN</span> sont acceptées (équivalents anglais OK aussi).</p></div>'+
+      '<a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
+      '<div class="m2-panel" id="status"></div><div id="msg"></div>'+
+      '<div class="m2-panel"><div class="m2-sheet" id="sheet"></div>'+
+      '<div class="m2-formula"><span class="fx">fx</span><span class="m2-cellref" id="ref">D2</span>'+
+      '<input class="m2-input" id="fbar" placeholder="=MOYENNE(B2:C2)" autocomplete="off">'+
+      '<button class="m2-btn primary" id="valid">Valider ↵</button>'+
+      '<button class="m2-btn" id="copy">⬇ Recopier vers le bas</button></div>'+
+      '<p class="m2-hint" style="margin-top:.7rem">Dans une formule, une plage s\'écrit <span class="m2-cellref">B2:C2</span> et une référence <span class="m2-cellref">B2</span>. La recopie ajuste automatiquement les numéros de ligne.</p></div>';
+    document.getElementById('valid').onclick=validate;
+    document.getElementById('copy').onclick=copyDown;
+    document.getElementById('fbar').onkeydown=function(e){if(e.key==='Enter')validate()};
+    update();
+  }
+  function drawSheet(){
+    var h='<table><thead><tr><th class="rowh"></th>';
+    for(var c=0;c<cols.length;c++)h+='<th>'+cols[c]+'</th>';h+='</tr></thead><tbody>';
+    for(var r=1;r<=rows;r++){
+      h+='<tr><th class="rowh">'+r+'</th>';
+      for(var k=0;k<cols.length;k++){
+        var ref=cols[k]+r, cell=cells[ref]||{raw:'',value:0}, cls='cell';
+        if(r===1||k===0)cls+=' head';
+        if(typeof cell.value==='number'&&String(cell.raw).charAt(0)==='=')cls+=' val';
+        h+='<td class="'+cls+(ref===active?' on':'')+'" data-ref="'+ref+'" title="'+esc(cell.raw)+'">'+fmt(cell.value)+'</td>';
+      }h+='</tr>';
+    }
+    document.getElementById('sheet').innerHTML=h+'</tbody></table>';
+    document.querySelectorAll('#sheet td.cell').forEach(function(td){td.onclick=function(){active=td.dataset.ref;update()}});
+  }
+  function validate(){
+    var v=document.getElementById('fbar').value;
+    if(!cells[active])cells[active]={raw:'',value:0};
+    cells[active].raw=v;refresh();
+    if(String(v).charAt(0)==='='&&isNaN(cells[active].value))msg={ok:false,text:'La formule n\'est pas valide. Vérifie la syntaxe : =MOYENNE(B2:C2)'};
+    else msg={ok:true,text:'Cellule '+active+' mise à jour → '+(isNaN(cells[active].value)?esc(cells[active].value):fmt(cells[active].value))};
+    check();update();
+  }
+  function copyDown(){
+    var raw=String(cells[active]?cells[active].raw:'');
+    if(raw.charAt(0)!=='='){msg={ok:false,text:'Sélectionne d\'abord une cellule contenant une formule.'};update();return}
+    var m=active.match(/^([A-Z]+)(\d+)$/), col=m[1], row=parseInt(m[2],10);
+    for(var r=row+1;r<=Math.min(row+3,rows);r++){
+      var target=col+r;
+      cells[target]={raw:raw.replace(/(\$?)([A-Z]{1,2})(\$?)(\d+)/g,function(all,d1,c,d2,num){return d1+c+d2+(d2?num:parseInt(num,10)+(r-row))}),value:0};
+    }
+    refresh();msg={ok:true,text:'Formule recopiée de '+active+' vers '+col+(row+1)+' à '+col+Math.min(row+3,rows)+' (références ajustées).'};
+    check();update();
+  }
+  function update(){
+    if(mission>=missions.length){
+      root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 1 • Mini-tableur</div><div class="m2-title">Carnet de notes</div></div><a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
+        '<div class="m2-panel m2-center"><div class="m2-big-emoji">🏆</div><p class="m2-tag" style="margin:.8rem 0">5 / 5 missions réussies</p>'+
+        '<h2 style="font-size:1.4rem">Ton carnet de notes est calculé !</h2>'+
+        '<p class="m2-hint" style="margin:.8rem 0 1.3rem">Tu sais écrire une formule, utiliser une plage, recopier en ajustant les lignes et employer SOMME, MAX et MIN.</p>'+
+        '<div class="m2-row" style="justify-content:center"><button class="m2-btn" id="again">↺ Recommencer</button><a class="m2-btn primary" href="references.html">Activité suivante ➔</a></div></div>';
+      document.getElementById('again').onclick=function(){seed();active='D2';mission=0;msg=null;build()};return;
+    }
+    document.getElementById('status').innerHTML='<div class="m2-row"><div class="m2-progress m2-spread"><i style="width:'+(mission/5*100)+'%"></i></div><span class="m2-count">'+mission+' / 5 missions</span></div>'+
+      '<ul class="m2-missions" style="margin-top:.9rem">'+missions.map(function(m,i){
+        return '<li class="m2-mission '+(i<mission?'done':(i===mission?'active':''))+'"><span class="dot">'+(i<mission?'✓':(i+1))+'</span><span>'+esc(m.label)+'</span></li>';
+      }).join('')+'</ul>';
+    document.getElementById('msg').innerHTML=msg?'<div class="m2-feedback '+(msg.ok?'ok':'no')+'">'+esc(msg.text)+'</div>':'';
+    drawSheet();
+    document.getElementById('ref').textContent=active;
+    var f=document.getElementById('fbar');if(document.activeElement!==f)f.value=cells[active]?cells[active].raw:'';
+  }
+  seed();build();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 2 — Les raccourcis clavier de Word</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+<main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
+<script>
+M2.quiz({
+  mount:'#m2-app', back:'index.html', pass:6,
+  title:'Les raccourcis clavier de Word',
+  intro:'Ctrl+B, Ctrl+S, Ctrl+Z… 8 situations pour travailler plus vite. (Sur Mac, remplace Ctrl par ⌘.)',
+  questions:[
+    {q:'Tu veux mettre en gras le texte sélectionné.',choices:['Ctrl + I','Ctrl + U','Ctrl + B','Ctrl + P'],answer:2,why:'B = Bold (gras). Ctrl+I = italique, Ctrl+U = souligné, Ctrl+P = imprimer.'},
+    {q:'Tu veux enregistrer ton document.',choices:['Ctrl + S','Ctrl + O','Ctrl + N','Ctrl + Z'],answer:0,why:'S = Save (enregistrer). À utiliser régulièrement pour éviter de perdre ton travail !'},
+    {q:'Tu as fait une erreur et tu veux revenir en arrière.',choices:['Ctrl + Y','Ctrl + Z','Ctrl + A','Ctrl + F'],answer:1,why:'Ctrl+Z annule la dernière action. Ctrl+Y la rétablit.'},
+    {q:'Tu veux copier un paragraphe sans le déplacer.',choices:['Ctrl + X','Ctrl + V','Ctrl + C','Ctrl + A'],answer:2,why:'C = Copy (copier) : l\'original reste en place. X coupe (déplace), V colle.'},
+    {q:'Tu veux coller le texte copié.',choices:['Ctrl + C','Ctrl + V','Ctrl + X','Ctrl + P'],answer:1,why:'V = coller. Le presse-papiers garde le texte copié jusqu\'au prochain copiage.'},
+    {q:'Tu veux sélectionner tout le document.',choices:['Ctrl + A','Ctrl + S','Ctrl + I','Ctrl + W'],answer:0,why:'A = All (tout). Utile pour changer la police de tout un document d\'un seul coup.'},
+    {q:'Tu veux imprimer le document.',choices:['Ctrl + F','Ctrl + E','Ctrl + R','Ctrl + P'],answer:3,why:'P = Print (imprimer). Ctrl+E centre un paragraphe et Ctrl+F ouvre la recherche.'},
+    {q:'Tu veux créer un nouveau document.',choices:['Ctrl + O','Ctrl + N','Ctrl + S','Ctrl + Z'],answer:1,why:'N = New (nouveau). Ctrl+O sert à ouvrir un document existant.'}
+  ]
+});
+</script>
+</body>
+</html>

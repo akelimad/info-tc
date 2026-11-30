@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 1 — Quiz : le rôle du système d'exploitation</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+<main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
+<script>
+M2.quiz({
+  mount:'#m2-app', back:'index.html', pass:10,
+  title:'Le SE sous pression',
+  intro:'Système d\'exploitation, multitâche, monotâche, multiutilisateur, pilotes, mémoire et fichiers : 12 questions pour vérifier les notions clés de la séquence.',
+  questions:[
+    {q:'Quelle est la fonction principale d\'un système d\'exploitation ?',
+     choices:['Créer des documents texte','Dessiner des images','Servir d\'interface entre l\'utilisateur, les applications et le matériel','Remplacer la mémoire RAM'],
+     answer:2, why:'Le SE est le logiciel système qui gère le matériel et rend service aux applications et à l\'utilisateur : c\'est l\'interface entre eux.'},
+    {q:'Lequel de ces logiciels est un système d\'exploitation ?',
+     choices:['Microsoft Word','Windows 11','Excel','Google Chrome'],
+     answer:1, why:'Windows 11 est un système d\'exploitation. Word et Excel sont des logiciels d\'application, Chrome est un navigateur web.'},
+    {q:'Lequel de ces systèmes d’exploitation est multitâche ?',
+     choices:['MS-DOS','Windows 10','Les deux sont uniquement mono-tâche','Aucun des deux'],
+     answer:1, why:'Windows 10 peut exécuter plusieurs programmes pendant une même session. MS-DOS, dans son usage classique, ne gère qu’une tâche à la fois.'},
+    {q:'Lequel de ces systèmes permet à plusieurs utilisateurs d’avoir chacun un compte et des droits séparés ?',
+     choices:['MS-DOS','Linux','Les deux obligent tous les utilisateurs à partager un compte','Aucun des deux'],
+     answer:1, why:'Linux gère plusieurs comptes utilisateur, avec des fichiers et des autorisations distincts. MS-DOS, dans son usage classique, est conçu pour un seul utilisateur.'},
+    {type:'fill', q:'Complète : Un système qui peut exécuter plusieurs programmes pendant la même session est dit _______.',
+     answer:'multitâche', accepted:['multitâche','multitache'], why:'On dit qu’un système d’exploitation est multitâche lorsqu’il peut gérer plusieurs programmes pendant la même session.'},
+    {type:'fill', q:'Complète : MS-DOS ne gère qu’une tâche à la fois ; on le qualifie donc de système _______.',
+     answer:'monotâche', accepted:['monotâche','monotache','mono-tâche','mono tâche'], why:'Dans son usage classique, MS-DOS ne gère qu’une tâche à la fois : c’est un système monotâche.'},
+    {type:'fill', q:'Complète : Un système qui gère plusieurs comptes avec des droits séparés est dit _______.',
+     answer:'multiutilisateur', accepted:['multiutilisateur','multi-utilisateur','multi utilisateur'], why:'On dit qu’un système d’exploitation est multiutilisateur lorsqu’il gère plusieurs comptes et leurs autorisations.'},
+    {q:'Au démarrage de l\'ordinateur, que charge le système d\'exploitation en premier ?',
+     choices:['Le dernier document ouvert','Le navigateur web','La corbeille','Le noyau (kernel), puis les pilotes et l\'interface'],
+     answer:3, why:'Le noyau est le cœur du SE : il prend le contrôle du matériel, charge les pilotes, puis affiche l\'interface (bureau, fenêtres…).'},
+    {q:'Un pilote (driver) permet de…',
+     choices:['communiquer avec un périphérique (imprimante, carte graphique…)','augmenter la taille de l\'écran','effacer tous les fichiers du disque','changer la langue du clavier'],
+     answer:0, why:'Le pilote est le traducteur entre le SE et un périphérique : sans lui, l\'imprimante ou la carte graphique ne peut pas être utilisée correctement.'},
+    {q:'Le gestionnaire de mémoire du SE sert à…',
+     choices:['classer les fichiers par extension','brancher les câbles de l\'unité centrale','répartir la RAM entre les programmes en cours d\'exécution','enregistrer les mots de passe du Wi-Fi'],
+     answer:2, why:'Chaque programme en cours reçoit une partie de la RAM. Le SE l\'attribue, la protège et la libère quand le programme se ferme.'},
+    {q:'Dans une arborescence, un dossier est…',
+     choices:['un fichier texte','un conteneur qui peut renfermer des fichiers et d\'autres dossiers','une image','un périphérique de stockage'],
+     answer:1, why:'Le dossier (ou répertoire) organise les fichiers. Il peut lui-même contenir d\'autres dossiers : on obtient une arborescence.'},
+    {q:'Quelle extension correspond à un programme exécutable sous Windows ?',
+     choices:['.docx','.xlsx','.jpg','.exe'],
+     answer:3, why:'.exe = executable. .docx est un document Word, .xlsx un classeur Excel et .jpg une image.'}
+  ]
+});
+</script>
+</body>
+</html>

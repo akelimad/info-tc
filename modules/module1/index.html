@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Module 1 : Généralités sur les Systèmes Informatiques - TPs & Pratiques</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --border-color: #1e293b;
+      --border-accent: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
+        linear-gradient(180deg, #050a14 0%, #0a1122 100%);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: #cbd5e1;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    .logo-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .logo-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      width: 100%;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.15) 0%, rgba(59, 130, 246, 0.05) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.2);
+      color: var(--accent-cyan);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-banner h2 {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-banner p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 700px;
+      line-height: 1.6;
+    }
+
+    .sequences-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .seq-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .seq-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+    }
+
+    .seq-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .seq-card-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.4rem;
+    }
+
+    .seq-card-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 0.75rem;
+      line-height: 1.35;
+    }
+
+    .seq-card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+      flex: 1;
+    }
+
+    .seq-card-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .pill {
+      background: #091224;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .btn-open-seq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.2rem;
+      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 100%);
+      color: #fff;
+      border-radius: 0.75rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+
+    .seq-card:hover .btn-open-seq {
+      filter: brightness(1.1);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<script src="../../assets/shell.js"></script>
+
+  <header>
+    <div class="nav-left">
+      <a href="../../index.html" class="btn-back">⬅ Accueil Plateforme</a>
+      <div class="logo-text">
+        <h1>Module 1 : Systèmes Informatiques</h1>
+        <p>Tronc Commun • Travaux Pratiques</p>
+      </div>
+    </div>
+    <div>
+      <button onclick="if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen();" style="background:#1e293b; border:1px solid #334155; color:#fff; padding:0.45rem 0.85rem; border-radius:9999px; font-weight:700; cursor:pointer;">
+        ⛶ Plein Écran
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="hero-banner">
+      <span class="badge">Architecture & Fondamentaux</span>
+      <h2>Module 1 : Généralités sur les Systèmes Informatiques</h2>
+      <p>
+        Ce module pose les bases de l'informatique : de la définition des concepts (donnée, traitement, système) jusqu'à la manipulation concrète de l'unité centrale, des périphériques et du câblage de communication.
+      </p>
+    </div>
+
+    <div class="sequences-grid">
+
+      <!-- SEQUENCE 1 -->
+      <a href="seq1_tp/index.html" class="seq-card">
+        <div class="seq-card-tag">Séquence 1 • Notions Fondamentales</div>
+        <h3 class="seq-card-title">Information, Donnée & Traitement</h3>
+        <p class="seq-card-desc">
+          Comprendre la différence entre donnée brute et information utile. Comparer le traitement manuel (lent, sujet aux erreurs) et le traitement automatique par ordinateur.
+        </p>
+        <div class="seq-card-pills">
+          <span class="pill">📊 Études de cas</span>
+          <span class="pill">⚡ Radar & Données</span>
+          <span class="pill">🧠 Traitement auto</span>
+        </div>
+        <div class="btn-open-seq">
+          <span>Accéder à la Séquence 1</span> ➔
+        </div>
+      </a>
+
+      <!-- SEQUENCE 2 (Notre TP MAJEUR !) -->
+      <a href="seq2_tp/index.html" class="seq-card" style="border-color: rgba(6, 182, 212, 0.4); box-shadow: 0 10px 30px rgba(6, 182, 212, 0.15);">
+        <div class="seq-card-tag" style="color: #38bdf8;">Séquence 2 • Atelier Matériel Réel</div>
+        <h3 class="seq-card-title">Schéma Fonctionnel, Périphériques & Connectique</h3>
+        <p class="seq-card-desc">
+          Les 4 activités phares : reconnaissance visuelle des périphériques, glisser-déposer sur le schéma fonctionnel, simulateur de câblage style Packet Tracer et grand défi des 7 ports et câbles avec podium 3D.
+        </p>
+        <div class="seq-card-pills">
+          <span class="pill">🧩 Schéma interactif</span>
+          <span class="pill">🔌 Simulateur câblage</span>
+          <span class="pill">🏆 Défi 7 Ports & Câbles</span>
+          <span class="pill">🥇 Podium 3D</span>
+        </div>
+        <div class="btn-open-seq" style="background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);">
+          <span>Lancer les 4 TPs de la Séquence 2</span> ➔
+        </div>
+      </a>
+
+      <!-- SEQUENCE 3 -->
+      <a href="seq3_tp/index.html" class="seq-card" style="opacity: 0.85;">
+        <div class="seq-card-tag" style="color: #94a3b8;">Séquence 3 • Exploration Interne</div>
+        <h3 class="seq-card-title">L'Unité Centrale & Architecture Interne</h3>
+        <p class="seq-card-desc">
+          Ouvrir le boîtier : Carte mère, Microprocesseur (ALU, Registres), Mémoire vive (RAM/ROM), Bloc d'alimentation et Bus de données.
+        </p>
+        <div class="seq-card-pills">
+          <span class="pill">🔍 Carte mère 3D</span>
+          <span class="pill">⚡ Processeur CPU</span>
+          <span class="pill">💾 Mémoire RAM</span>
+        </div>
+        <div class="btn-open-seq" style="background: #1e293b; color: #94a3b8;">
+          <span>Consulter la Séquence 3</span> ➔
+        </div>
+      </a>
+
+    </div>
+
+  </main>
+
+  <footer>
+    Module 1 • Tronc Commun • Répertoire de ressources pédagogiques conformes aux directives ministérielles.
+  </footer>
+
+</body>
+</html>

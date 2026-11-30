@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 2 — Simulateur de ruban Word</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+
+<main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
+<script>
+(function(){
+  'use strict';
+  var root=document.getElementById('m2-app'), esc=M2.esc, page, slot, msg;
+  var missions=[
+    {label:'Mets le mot « IMPORTANT » en gras',test:function(){return st('t-word').style.fontWeight==='bold'}},
+    {label:'Centre le titre « Rapport de stage »',test:function(){return st('t-title').style.textAlign==='center'}},
+    {label:'Souligne le mot « IMPORTANT »',test:function(){return st('t-word').style.textDecorationLine==='underline'}},
+    {label:'Colorie le titre en rouge',test:function(){return st('t-title').style.color==='rgb(192, 57, 43)'}},
+    {label:'Insère une image dans le document',test:function(){return !!document.getElementById('pic1')}},
+    {label:'Passe la page en orientation paysage',test:function(){return page.classList.contains('landscape')}}
+  ];
+  var s={mission:0,sel:null,msg:null}, tab='accueil';
+  function st(id){return document.getElementById(id)}
+  function check(){
+    if(s.mission>=missions.length)return;
+    if(missions[s.mission].test()){
+      s.msg={ok:true,text:'✔ Mission réussie : '+missions[s.mission].label};s.mission++;
+    }
+  }
+  function say(t,ok){s.msg={ok:!!ok,text:t}}
+  function needSel(){if(!s.sel){say('Sélectionne d\'abord un mot ou le titre dans le document (clique dessus).',false);update();return false}return true}
+  function run(fn){fn();check();update()}
+  function fmt(prop,val,alt){
+    if(!needSel())return;
+    var el=st(s.sel);
+    run(function(){
+      el.style[prop]=el.style[prop]===val?(alt||''):val;
+      say('Mise en forme appliquée à « '+el.textContent.trim()+' » : '+prop+' = '+(el.style[prop]||'défaut')+'.',true);
+    });
+  }
+
+  function build(){
+    root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 1 • Simulateur de ruban</div>'+
+      '<div class="m2-title">Mettre en forme un document Word</div>'+
+      '<p class="m2-sub">Clique sur un mot du document pour le sélectionner, puis sur un bouton du ruban. Les 6 missions se vérifient automatiquement.</p></div>'+
+      '<a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
+      '<div class="m2-panel" id="status"></div><div id="msg"></div>'+
+      '<div class="m2-panel"><div class="m2-ribbon">'+
+        '<button class="m2-tab on" data-tab="accueil">Accueil</button><button class="m2-tab" data-tab="insertion">Insertion</button><button class="m2-tab" data-tab="page">Mise en page</button>'+
+      '</div><div class="m2-tools" id="tools"></div></div>'+
+      '<div id="doc"></div>';
+
+    page=st('doc');page.innerHTML='<div class="m2-panel"><div class="m2-page portrait" id="paper">'+
+      '<div class="target" id="t-title" style="font-size:1.4rem;font-weight:700">Rapport de stage</div>'+
+      '<p>Au cours de cette séquence, nous avons étudié le fonctionnement des logiciels et du système d\'exploitation.</p>'+
+      '<p>Le compte rendu doit être rendu avant vendredi : c\'est <span class="target" id="t-word">IMPORTANT</span>.</p>'+
+      '<p>Bon travail à tous !</p><div id="slot"></div></div></div>';
+    slot=st('slot');page=st('paper');
+    ['t-title','t-word'].forEach(function(id){st(id).onclick=function(){s.sel=id;update()}});
+
+    document.querySelectorAll('.m2-tab').forEach(function(b){
+      b.onclick=function(){tab=b.dataset.tab;document.querySelectorAll('.m2-tab').forEach(function(x){x.classList.toggle('on',x===b)});tools()};
+    });
+    tools();update();
+  }
+
+  function tools(){
+    var t=st('tools');
+    var sets={
+      accueil:[['G','Gras','g'],['<i>I</i>','Italique','i'],['<u>S</u>','Souligné','u'],['≡','Centrer','center'],['<span class="swatch" style="background:#c0392b"></span>Rouge','Rouge','red'],['<span class="swatch" style="background:#2980b9"></span>Bleu','Bleu','blue']],
+      insertion:[['🖼️ Image','Image','image'],['▦ Tableau','Tableau','table'],['🔗 Lien','Lien','link']],
+      page:[['📄 Portrait','Portrait','portrait'],['📄↔ Paysage','Paysage','landscape'],['📐 Marges larges','Marges larges','margins']]
+    };
+    t.innerHTML='';
+    sets[tab].forEach(function(a){
+      var b=document.createElement('button');b.className='m2-tool';b.type='button';b.innerHTML=a[0];b.title=a[1];
+      b.onclick=function(){doTool(a[2])};t.appendChild(b);
+    });
+  }
+  function doTool(k){
+    if(k==='g')return fmt('fontWeight','bold','normal');
+    if(k==='i')return fmt('fontStyle','italic','normal');
+    if(k==='u')return fmt('textDecorationLine','underline','none');
+    if(k==='center')return fmt('textAlign','center','left');
+    if(k==='red')return fmt('color','rgb(192, 57, 43)','');
+    if(k==='blue')return fmt('color','rgb(41, 128, 185)','');
+    if(k==='image')return run(function(){
+      if(document.getElementById('pic1')){say('Une image a déjà été insérée.',false);return}
+      var d=document.createElement('div');d.className='inserted';d.id='pic1';d.textContent='🖼️ photo_ecole.jpg — image insérée';slot.appendChild(d);
+      say('Image insérée dans le document (onglet Insertion).',true);
+    });
+    if(k==='table')return run(function(){
+      if(document.getElementById('tbl1')){say('Le tableau est déjà présent.',false);return}
+      var d=document.createElement('div');d.className='inserted';d.id='tbl1';d.innerHTML='<table style="margin:auto;border-collapse:collapse"><tr><td style="border:1px solid #999;padding:4px">Nom</td><td style="border:1px solid #999;padding:4px">Note</td></tr><tr><td style="border:1px solid #999;padding:4px">Amira</td><td style="border:1px solid #999;padding:4px">15</td></tr></table>';slot.appendChild(d);
+      say('Tableau 2×2 inséré : pratique pour organiser les données.',true);
+    });
+    if(k==='link')return fmt('textDecorationLine','underline','none');
+    if(k==='portrait'||k==='landscape')return run(function(){
+      page.classList.toggle('portrait',k==='portrait');page.classList.toggle('landscape',k==='landscape');
+      say('Orientation '+(k==='portrait'?'portrait':'paysage')+' appliquée à la page.',true);
+    });
+    if(k==='margins')return run(function(){
+      page.style.padding=page.style.padding==='3.5rem 4rem'?'2rem 2.2rem':'3.5rem 4rem';
+      say('Marges '+(page.style.padding==='3.5rem 4rem'?'élargies':'réduites')+'.',true);
+    });
+  }
+  function update(){
+    if(s.mission>=missions.length){
+      root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 1 • Simulateur de ruban</div><div class="m2-title">Mise en forme d\'un document</div></div><a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
+        '<div class="m2-panel m2-center"><div class="m2-big-emoji">🏆</div><p class="m2-tag" style="margin:.8rem 0">6 / 6 missions réussies</p>'+
+        '<h2 style="font-size:1.4rem">Ton document est prêt !</h2><p class="m2-hint" style="margin:.8rem 0 1.3rem">Tu as utilisé le ruban (onglets Accueil, Insertion, Mise en page) et sélectionné la bonne cible avant d\'appliquer chaque mise en forme.</p>'+
+        '<div class="m2-row" style="justify-content:center"><button class="m2-btn" id="again">↺ Recommencer</button><a class="m2-btn primary" href="raccourcis.html">Activité suivante ➔</a></div></div>';
+      document.getElementById('again').onclick=function(){s={mission:0,sel:null,msg:null};build()};return;
+    }
+    var stEl=document.getElementById('status');
+    stEl.innerHTML='<div class="m2-row"><div class="m2-progress m2-spread"><i style="width:'+(s.mission/6*100)+'%"></i></div><span class="m2-count">'+s.mission+' / 6 missions</span></div>'+
+      '<ul class="m2-missions" style="margin-top:.9rem">'+missions.map(function(m,i){
+        return '<li class="m2-mission '+(i<s.mission?'done':(i===s.mission?'active':''))+'"><span class="dot">'+(i<s.mission?'✓':(i+1))+'</span><span>'+esc(m.label)+'</span></li>';
+      }).join('')+'</ul>';
+    document.getElementById('msg').innerHTML=s.msg?'<div class="m2-feedback '+(s.msg.ok?'ok':'no')+'">'+esc(s.msg.text)+'</div>':'';
+    ['t-title','t-word'].forEach(function(id){var e=st(id);if(e)e.classList.toggle('sel',s.sel===id)});
+  }
+  build();
+})();
+</script>
+</body>
+</html>

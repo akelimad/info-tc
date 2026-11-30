@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portail des Activités Pratiques - Informatique Tronc Commun</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --border-color: #1e293b;
+      --border-accent: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+        linear-gradient(180deg, #050a14 0%, #0a1122 100%);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .logo-icon {
+      font-size: 2rem;
+      filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.5));
+    }
+
+    .logo-text h1 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-action {
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: var(--text-main);
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #334155;
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      width: 100%;
+    }
+
+    .hero-section {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .badge-hero {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 0.35rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 750px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+
+    .m1::before { background: linear-gradient(90deg, #38bdf8, #3b82f6); }
+    .m2::before { background: linear-gradient(90deg, #34d399, #10b981); }
+    .m3::before { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .m4::before { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
+
+    .module-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      border-color: var(--border-accent);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.25rem;
+    }
+
+    .module-icon {
+      font-size: 2.2rem;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-active {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-soon {
+      background: rgba(148, 163, 184, 0.1);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .module-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.3rem;
+    }
+
+    .module-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 0.65rem;
+      line-height: 1.35;
+    }
+
+    .module-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      flex: 1;
+      line-height: 1.55;
+    }
+
+    .sequences-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .seq-item {
+      font-size: 0.78rem;
+      background: #091224;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #cbd5e1;
+    }
+
+    .seq-item.active {
+      border-color: rgba(6, 182, 212, 0.3);
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .card-footer-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-weight: 800;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+
+    .m1 .card-footer-btn {
+      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 100%);
+      color: #fff;
+    }
+
+    .m2 .card-footer-btn, .m3 .card-footer-btn, .m4 .card-footer-btn {
+      background: #1e293b;
+      color: #94a3b8;
+    }
+
+    .module-card:hover .card-footer-btn {
+      transform: scale(1.02);
+      filter: brightness(1.1);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    /* Guide Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: #0f172a;
+      border: 1px solid var(--border-accent);
+      border-radius: 1.25rem;
+      max-width: 650px;
+      width: 100%;
+      padding: 2rem;
+      position: relative;
+      color: #fff;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      background: #1e293b;
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+  </style>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<script src="assets/shell.js"></script>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text">
+        <h1>Plateforme Pratiques & TPs Informatique</h1>
+        <p>Lycée Qualifiant • Tronc Commun Maroc</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-action" onclick="toggleFullScreen()">
+        <span>⛶</span> Plein Écran (TBI)
+      </button>
+      <button class="btn-action" onclick="openGuideModal()">
+        <span>💡</span> Guide Enseignant
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero-section">
+      <div class="badge-hero">Curriculum Officiel • Activités Pratiques 100% Autonomes</div>
+      <h2 class="hero-title">Hub des Travaux Pratiques & Défis Numériques</h2>
+      <p class="hero-desc">
+        Ressources pédagogiques interactives pour la salle informatique, vidéoprojecteurs et écrans tactiles interactifs (TBI). Conçues pour le travail en binômes et l'ancrage des compétences du cours.
+      </p>
+    </section>
+
+    <div class="modules-grid">
+
+      <!-- MODULE 1 -->
+      <a href="modules/module1/index.html" class="module-card m1">
+        <div class="card-top">
+          <div class="module-icon">💻</div>
+          <span class="status-pill status-active">🟢 Disponible</span>
+        </div>
+        <div class="module-num">Module 1</div>
+        <h3 class="module-title">Généralités sur les Systèmes Informatiques</h3>
+        <p class="module-desc">
+          Structure matérielle de l'ordinateur, schéma fonctionnel de traitement, classification rigoureuse des périphériques et connectique réelle (câbles & ports).
+        </p>
+        <div class="sequences-list">
+          <div class="seq-item active">✓ Séquence 1 : Information, Donnée & Traitement</div>
+          <div class="seq-item active">✓ Séquence 2 : Schéma Fonctionnel & Connectique (4 TPs)</div>
+          <div class="seq-item">⏳ Séquence 3 : Unité Centrale & Architecture</div>
+        </div>
+        <div class="card-footer-btn">
+          <span>Ouvrir le Module 1</span> ➔
+        </div>
+      </a>
+
+      <!-- MODULE 2 -->
+      <a href="modules/module2/index.html" class="module-card m2">
+        <div class="card-top">
+          <div class="module-icon">⚙️</div>
+          <span class="status-pill status-active">🟢 Disponible</span>
+        </div>
+        <div class="module-num">Module 2</div>
+        <h3 class="module-title">Logiciels & Systèmes d'Exploitation</h3>
+        <p class="module-desc">
+          Rôle du système d'exploitation et gestion des fichiers, traitement de texte (Word) et tableur (Excel) : 9 activités interactives et guidées.
+        </p>
+        <div class="sequences-list">
+          <div class="seq-item active">✓ Séquence 1 : Système d'exploitation & fichiers (3 TPs)</div>
+          <div class="seq-item active">✓ Séquence 2 : Traitement de texte — Word (3 TPs)</div>
+          <div class="seq-item active">✓ Séquence 3 : Tableur — Excel (3 TPs)</div>
+        </div>
+        <div class="card-footer-btn">
+          <span>Ouvrir le Module 2</span> ➔
+        </div>
+      </a>
+
+      <!-- MODULE 3 -->
+      <a href="modules/module3/index.html" class="module-card m3">
+        <div class="card-top">
+          <div class="module-icon">🧠</div>
+          <span class="status-pill status-soon">🟡 En préparation</span>
+        </div>
+        <div class="module-num">Module 3</div>
+        <h3 class="module-title">Algorithmique & Programmation Python</h3>
+        <p class="module-desc">
+          Pensée computationnelle, organigrammes, variables, structures conditionnelles et itératives, initiation au codage Python.
+        </p>
+        <div class="sequences-list">
+          <div class="seq-item">⏳ Séquence 1 : Notions fondamentales d'algorithme</div>
+          <div class="seq-item">⏳ Séquence 2 : Structures alternatives & répétitives</div>
+          <div class="seq-item">⏳ Séquence 3 : Premiers pas en Python</div>
+        </div>
+        <div class="card-footer-btn">
+          <span>Consulter l'Aperçu</span> ➔
+        </div>
+      </a>
+
+      <!-- MODULE 4 -->
+      <a href="modules/module4/index.html" class="module-card m4">
+        <div class="card-top">
+          <div class="module-icon">🌐</div>
+          <span class="status-pill status-soon">🟡 En préparation</span>
+        </div>
+        <div class="module-num">Module 4</div>
+        <h3 class="module-title">Réseaux Informatiques & Internet</h3>
+        <p class="module-desc">
+          Réseaux locaux (LAN), topologie, adressage IP, serveurs, protocoles de communication web et sécurité informatique.
+        </p>
+        <div class="sequences-list">
+          <div class="seq-item">⏳ Séquence 1 : Typologie et topologie des réseaux</div>
+          <div class="seq-item">⏳ Séquence 2 : Câblage réseau & Adressage IP</div>
+          <div class="seq-item">⏳ Séquence 3 : Internet & Cybersécurité</div>
+        </div>
+        <div class="card-footer-btn">
+          <span>Consulter l'Aperçu</span> ➔
+        </div>
+      </a>
+
+    </div>
+
+  </main>
+
+  <!-- Modal Guide Enseignant -->
+  <div class="modal-overlay" id="guide-modal" onclick="if(event.target===this) closeGuideModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeGuideModal()">✖</button>
+      <h3 style="font-size:1.3rem; margin-bottom:0.75rem; color:#38bdf8;">💡 Guide de Déploiement & Utilisation</h3>
+      <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:1rem;">
+        Ce portail peut être utilisé de 3 manières selon votre équipement :
+      </p>
+      <ul style="padding-left:1.2rem; font-size:0.88rem; color:#cbd5e1; line-height:1.7;">
+        <li><strong>En Ligne (GitHub Pages) :</strong> Partagez simplement le lien avec vos collègues ou vos élèves. Zéro installation requise.</li>
+        <li><strong>Sur Clé USB (100% Hors-Ligne) :</strong> Décompressez le dossier sur une clé USB et double-cliquez sur <code>index.html</code>.</li>
+        <li><strong>Sur Grand Écran / TBI :</strong> Cliquez sur le bouton <em>Plein Écran</em> pour transformer l'écran tactile en borne interactive de classe.</li>
+      </ul>
+      <div style="margin-top:1.5rem; text-align:right;">
+        <button onclick="closeGuideModal()" style="background:#38bdf8; border:none; color:#0f172a; padding:0.5rem 1.2rem; border-radius:0.5rem; font-weight:800; cursor:pointer;">J'ai compris</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Discipline Informatique • Tronc Commun • Conforme aux Orientations Pédagogiques Officielles.
+  </footer>
+
+  <script>
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.add('active');
+    }
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.remove('active');
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 3 — Références relatives et absolues</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+<main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
+<script>
+M2.quiz({
+  mount:'#m2-app', back:'index.html', pass:5,
+  title:'Références relatives et absolues',
+  intro:'Le symbole $ paraît mystérieux ? 7 questions pour comprendre ce qui se passe quand on recopie une formule.',
+  questions:[
+    {q:'Que signifie la référence $A$1 ?',
+     choices:['Une référence relative','Une référence absolue : ni la colonne ni la ligne ne changeront','Une plage de cellules','Une erreur de syntaxe'],
+     answer:1, why:'Les deux $ verrouillent la colonne ET la ligne : où que tu recopies la formule, elle pointera toujours sur A1.'},
+    {q:'La cellule B2 contient =A1+2. Si on la recopie en B3, que contient B3 ?',
+     choices:['=A1+2','=A2+2','=B2+2','=A1+3'],
+     answer:1, why:'A1 est une référence relative : descendre d\'une ligne décale la référence d\'une ligne → A2. Le +2, lui, ne bouge pas.'},
+    {q:'Dans la référence $A1, quelle partie est fixée lors d\'une recopie ?',
+     choices:['La ligne','La colonne','Les deux parties','Aucune des deux'],
+     answer:1, why:'Le $ devant A bloque la colonne. La ligne 1 reste relative et peut changer.'},
+    {q:'Dans la référence A$1, quelle partie est fixée lors d\'une recopie ?',
+     choices:['La ligne','La colonne','Les deux parties','Aucune des deux'],
+     answer:0, why:'Le $ devant 1 bloque la ligne. La colonne A reste relative : elle peut devenir B, C…'},
+    {q:'Quelle formule additionne toutes les cellules de A1 à A5 ?',
+     choices:['=SOMME(A1;A5)','=SOMME(A1:A5)','=MOYENNE(A1:A5)','=A1+A5'],
+     answer:1, why:'Le deux-points : désigne une plage continue. A1;A5 additionnerait seulement les deux cellules aux extrémités.'},
+    {q:'Pourquoi utilise-t-on le symbole $ dans une formule ?',
+     choices:['Pour accélérer le calcul','Pour rendre une référence fixe lors d\'une recopie','Pour colorier la cellule en rouge','Pour créer une nouvelle feuille'],
+     answer:1, why:'Le $ transforme une référence relative en référence absolue : indispensable, par exemple, pour un taux de TVA unique.'},
+    {q:'La cellule C2 contient =$B$2*C1. Recopiée en C3, elle contient :',
+     choices:['=$B$2*C2','=B3*C2','=$B$3*C2','=$B$2*C1'],
+     answer:0, why:'$B$2 reste identique (référence absolue) tandis que C1 devient C2 (référence relative).'}
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenge Périphériques - Le Podium (Mode Suspense)</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --border-color: #1e293b;
+      --border-accent: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 20% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+        linear-gradient(180deg, #050a14 0%, #0a1122 100%);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Header Nav */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 2rem;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      font-size: 1.8rem;
+      filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.6));
+    }
+
+    .logo-text h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-icon {
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: var(--text-main);
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      background: #334155;
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    /* Main Container & Screens */
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Utilities */
+    .title-large {
+      font-size: 2.2rem;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Category Badges */
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-entree {
+      background: rgba(6, 182, 212, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+    }
+
+    .badge-sortie {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .badge-stockage {
+      background: rgba(139, 92, 246, 0.15);
+      color: #a78bfa;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .badge-es {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Card Panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.6);
+    }
+
+    /* =========================================================
+       SCREEN 1: SETUP
+       ========================================================= */
+    .setup-container {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .setup-section {
+      margin-bottom: 1.75rem;
+    }
+
+    .setup-section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Mode Selection Grid */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .mode-card {
+      background: #111a2e;
+      border: 2px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 1.15rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-card:hover {
+      border-color: #3b82f6;
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .mode-card.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.12);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+    }
+
+    .mode-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .mode-title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .mode-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Players Setup Grid */
+    .players-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .player-card-input {
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      border-radius: 0.85rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .player-card-input.p1 { border-left: 4px solid var(--accent-cyan); }
+    .player-card-input.p2 { border-left: 4px solid var(--accent-purple); }
+    .player-card-input.p3 { border-left: 4px solid var(--accent-amber); }
+
+    .player-input-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .player-name-input {
+      width: 100%;
+      background: #070d19;
+      border: 1px solid var(--border-accent);
+      border-radius: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .player-name-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .avatar-picker {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .avatar-btn {
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      border-radius: 0.5rem;
+      font-size: 1.1rem;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .avatar-btn:hover, .avatar-btn.active {
+      background: var(--accent-cyan);
+      color: #000;
+      border-color: #fff;
+      transform: scale(1.1);
+    }
+
+    /* Difficulty & Settings */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .diff-card {
+      background: #111a2e;
+      border: 2px solid var(--border-color);
+      border-radius: 1rem;
+      padding: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .diff-card:hover {
+      border-color: #3b82f6;
+      background: var(--bg-card-hover);
+    }
+
+    .diff-card.selected {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.12);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+    }
+
+    .diff-card.selected.hard {
+      border-color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.12);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.2);
+    }
+
+    .diff-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.4rem;
+      margin-bottom: 0.4rem;
+      display: inline-block;
+    }
+
+    .diff-badge.easy { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .diff-badge.medium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .diff-badge.hard { background: rgba(244, 63, 94, 0.2); color: #f43f5e; }
+
+    .diff-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .diff-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Pedagogical Suspense Notice */
+    .suspense-notice-box {
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 0.85rem;
+      padding: 1rem 1.25rem;
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .suspense-notice-icon {
+      font-size: 1.8rem;
+    }
+
+    .suspense-notice-text h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #c084fc;
+      margin-bottom: 0.2rem;
+    }
+
+    .suspense-notice-text p {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    /* Start Button */
+    .btn-start {
+      width: 100%;
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+      color: #fff;
+      border: none;
+      border-radius: 0.85rem;
+      padding: 1.05rem;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px -5px rgba(6, 182, 212, 0.6);
+      filter: brightness(1.1);
+    }
+
+    /* =========================================================
+       SCREEN 2: TURN TRANSITION
+       ========================================================= */
+    .turn-intro-card {
+      max-width: 580px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 2.75rem 2rem;
+    }
+
+    .turn-avatar-huge {
+      font-size: 4.8rem;
+      margin-bottom: 0.8rem;
+      display: inline-block;
+      animation: floatAvatar 2s ease-in-out infinite;
+    }
+
+    @keyframes floatAvatar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .turn-player-name {
+      font-size: 2.2rem;
+      font-weight: 900;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .turn-info-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      padding: 0.45rem 1.1rem;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .btn-launch-turn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: none;
+      border-radius: 0.85rem;
+      padding: 1.05rem 2.5rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+      transition: all 0.2s;
+    }
+
+    .btn-launch-turn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px -5px rgba(16, 185, 129, 0.6);
+    }
+
+    /* =========================================================
+       SCREEN 3: GAMEPLAY (QUIZ FAST ARCADE)
+       ========================================================= */
+    .game-container {
+      max-width: 880px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .game-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1rem;
+      padding: 0.75rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .current-player-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .player-avatar-small {
+      font-size: 1.4rem;
+    }
+
+    .game-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .progress-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #1e293b;
+      transition: all 0.2s;
+    }
+
+    .progress-dot.done { background: var(--accent-cyan); }
+    .progress-dot.current { background: #fff; transform: scale(1.3); box-shadow: 0 0 8px #fff; }
+
+    .stealth-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #94a3b8;
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      padding: 0.35rem 0.8rem;
+      border-radius: 9999px;
+    }
+
+    /* Timer Bar */
+    .timer-container {
+      background: #0b1222;
+      border-radius: 9999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      position: relative;
+      border: 1px solid var(--border-color);
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      transition: width 0.1s linear;
+    }
+
+    .timer-bar.warning {
+      background: linear-gradient(90deg, #f59e0b, #f97316);
+    }
+
+    .timer-bar.critical {
+      background: linear-gradient(90deg, #f43f5e, #dc2626);
+      animation: pulseBar 0.5s infinite;
+    }
+
+    @keyframes pulseBar {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Question Main Box */
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      box-shadow: 0 15px 35px -10px rgba(0,0,0,0.6);
+    }
+
+    .timer-numeric {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.5rem;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .timer-numeric.urgent {
+      color: var(--accent-rose);
+      animation: shake 0.3s infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    /* Image Display Frame */
+    .image-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 270px;
+      background: #050a14;
+      border: 2px solid var(--border-accent);
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+      position: relative;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.8);
+    }
+
+    .peripheral-image {
+      max-width: 92%;
+      max-height: 92%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+      transition: transform 0.25s ease;
+    }
+
+    .question-prompt {
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      color: #fff;
+    }
+
+    /* 4 Choices Grid */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    .choice-btn {
+      background: #111a2e;
+      border: 2px solid var(--border-accent);
+      border-radius: 0.85rem;
+      padding: 1.1rem 1.25rem;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .choice-key {
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+      font-weight: 900;
+      width: 32px;
+      height: 32px;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    /* Neutral Selected State (Zero spoiler, pure confirmation) */
+    .choice-btn.selected-neutral {
+      background: rgba(6, 182, 212, 0.25) !important;
+      border-color: var(--accent-cyan) !important;
+      color: #fff !important;
+      transform: scale(0.98);
+    }
+
+    /* =========================================================
+       SCREEN 4: SUSPENSE TURN TRANSITION (Inter-Player)
+       ========================================================= */
+    .suspense-turn-container {
+      max-width: 580px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .suspense-lock-icon {
+      font-size: 4rem;
+      margin-bottom: 0.75rem;
+      display: inline-block;
+      animation: pulseLock 1.5s infinite;
+    }
+
+    @keyframes pulseLock {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); filter: drop-shadow(0 0 15px rgba(139, 92, 246, 0.6)); }
+    }
+
+    .suspense-mystery-card {
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin: 1.75rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    /* =========================================================
+       SCREEN 5: DRAMATIC SUSPENSE COUNTDOWN TO PODIUM
+       ========================================================= */
+    .drumroll-container {
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 3rem 1.5rem;
+    }
+
+    .drumroll-number {
+      font-size: 6rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(251, 191, 36, 0.8);
+      animation: zoomIn 0.8s ease-out infinite;
+    }
+
+    @keyframes zoomIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      50% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* =========================================================
+       SCREEN 6: FINAL PODIUM & CORRECTIONS
+       ========================================================= */
+    .podium-screen-container {
+      max-width: 980px;
+      margin: 0 auto;
+      width: 100%;
+      text-align: center;
+    }
+
+    .podium-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 1.5rem;
+      height: 380px;
+      margin: 2rem 0 2.5rem 0;
+      padding: 0 1rem;
+    }
+
+    .podium-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 220px;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .podium-player-card {
+      margin-bottom: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: bounceCard 0.8s ease-out;
+    }
+
+    @keyframes bounceCard {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .podium-crown {
+      font-size: 2.2rem;
+      margin-bottom: -0.5rem;
+      animation: glowCrown 1.5s infinite alternate;
+    }
+
+    @keyframes glowCrown {
+      from { filter: drop-shadow(0 0 4px #fbbf24); }
+      to { filter: drop-shadow(0 0 14px #fbbf24); }
+    }
+
+    .podium-avatar-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 3px solid #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .podium-column.first .podium-avatar-circle {
+      border-color: #fbbf24;
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.5);
+      width: 88px;
+      height: 88px;
+      font-size: 2.6rem;
+    }
+
+    .podium-column.second .podium-avatar-circle {
+      border-color: #cbd5e1;
+      box-shadow: 0 0 20px rgba(203, 213, 225, 0.4);
+    }
+
+    .podium-column.third .podium-avatar-circle {
+      border-color: #d97706;
+      box-shadow: 0 0 15px rgba(217, 119, 6, 0.4);
+    }
+
+    .podium-player-name {
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin-top: 0.5rem;
+    }
+
+    .podium-player-score {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+
+    .podium-pedestal {
+      width: 100%;
+      border-top-left-radius: 1.25rem;
+      border-top-right-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 1rem;
+      position: relative;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+    }
+
+    .podium-column.first .podium-pedestal {
+      height: 200px;
+      background: linear-gradient(180deg, #fbbf24 0%, #b45309 100%);
+      border: 2px solid #fef08a;
+      border-bottom: none;
+    }
+
+    .podium-column.second .podium-pedestal {
+      height: 150px;
+      background: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
+      border: 2px solid #e2e8f0;
+      border-bottom: none;
+    }
+
+    .podium-column.third .podium-pedestal {
+      height: 110px;
+      background: linear-gradient(180deg, #d97706 0%, #78350f 100%);
+      border: 2px solid #fde68a;
+      border-bottom: none;
+    }
+
+    .pedestal-rank {
+      font-size: 3rem;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .pedestal-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    /* Podium Leaderboard Table */
+    .leaderboard-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .leaderboard-table th {
+      padding: 0.75rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .leaderboard-table td {
+      padding: 0.95rem 1rem;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+    }
+
+    .leaderboard-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .leaderboard-table tr.champion-row {
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    /* Podium Actions */
+    .podium-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: #fff;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.6rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    /* Interactive Verification / Correction Section */
+    .review-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-top: 2rem;
+      text-align: left;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .review-item-card {
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      border-radius: 0.85rem;
+      padding: 1rem;
+      display: flex;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .review-thumb {
+      width: 65px;
+      height: 65px;
+      object-fit: contain;
+      background: #050a14;
+      border-radius: 0.6rem;
+      padding: 4px;
+      border: 1px solid var(--border-accent);
+      flex-shrink: 0;
+    }
+
+    .review-info {
+      flex: 1;
+    }
+
+    .review-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #fff;
+      margin-bottom: 0.25rem;
+    }
+
+    .review-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      line-height: 1.25;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .mode-grid, .diff-grid { grid-template-columns: 1fr; }
+      .choices-grid { grid-template-columns: 1fr; }
+      .podium-stage { height: 320px; gap: 0.5rem; }
+      .podium-column { width: 100px; }
+      .podium-player-name { font-size: 0.85rem; }
+      .podium-avatar-circle { width: 50px; height: 50px; font-size: 1.4rem; }
+      .pedestal-rank { font-size: 2rem; }
+    }
+  </style>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text">
+        <h1>CHALLENGE PÉRIPHÉRIQUES</h1>
+        <p>Tournoi Haute Tension • Zéro Révélation Immédiate</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-sound-toggle" class="btn-icon" title="Activer/Désactiver le son">
+        <span id="sound-icon">🔊</span> <span id="sound-text">Son Activé</span>
+      </button>
+      <button id="btn-home" class="btn-icon" title="Revenir à l'accueil" style="display:none;">
+        <span>🏠</span> Accueil
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- =========================================================
+         SCREEN 1: SETUP
+         ========================================================= -->
+    <section id="screen-setup" class="screen active">
+      <div class="setup-container">
+        <h2 class="title-large">🎯 Préparez le Grand Duel</h2>
+        <p class="subtitle">Enchaînement ultra-rapide sans temps mort • Réponses scellées jusqu'au Podium final !</p>
+
+        <div class="panel">
+          <!-- 1. Mode -->
+          <div class="setup-section">
+            <div class="setup-section-title"><span>1.</span> Mode de Compétition</div>
+            <div class="mode-grid">
+              <div class="mode-card selected" data-mode="solo">
+                <span class="mode-icon">👤</span>
+                <div class="mode-title">SOLO</div>
+                <div class="mode-desc">1 Joueur • Défi Personnel & Mystère</div>
+              </div>
+              <div class="mode-card" data-mode="duo">
+                <span class="mode-icon">👥</span>
+                <div class="mode-title">DUO</div>
+                <div class="mode-desc">2 Joueurs • Duel en Binôme face-à-face</div>
+              </div>
+              <div class="mode-card" data-mode="trio">
+                <span class="mode-icon">👥👤</span>
+                <div class="mode-title">TRIO</div>
+                <div class="mode-desc">3 Joueurs • Tournoi à 3 & Podium Complet</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Joueurs -->
+          <div class="setup-section">
+            <div class="setup-section-title"><span>2.</span> Identité des Participants</div>
+            <div id="players-inputs-container" class="players-list">
+              <!-- Injecté dynamiquement par JS -->
+            </div>
+          </div>
+
+          <!-- 3. Niveau de Difficulté & Chrono Calibré -->
+          <div class="setup-section">
+            <div class="setup-section-title"><span>3.</span> Niveau de Difficulté & Temps par Question</div>
+            <div class="diff-grid">
+              <div class="diff-card selected" data-level="easy">
+                <span class="diff-badge easy">Niveau 1 • ⏱️ 15s</span>
+                <div class="diff-title">🟢 Facile</div>
+                <div class="diff-desc">7 images de base • <strong>15 secondes</strong> par image pour débuter sereinement.</div>
+              </div>
+              <div class="diff-card" data-level="medium">
+                <span class="diff-badge medium">Niveau 2 • ⏱️ 10s</span>
+                <div class="diff-title">🟡 Moyen</div>
+                <div class="diff-desc">10 images variées • <strong>10 secondes</strong> par image, rythme standard.</div>
+              </div>
+              <div class="diff-card hard" data-level="hard">
+                <span class="diff-badge hard">Niveau 3 • ⚡ 7s</span>
+                <div class="diff-title">🔴 Difficile (PE/PS)</div>
+                <div class="diff-desc">Toutes les 22 images (dont PE-PS) • <strong>7 secondes</strong>, grand défi chrono !</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Suspense Notice -->
+          <div class="suspense-notice-box">
+            <div class="suspense-notice-icon">🔒</div>
+            <div class="suspense-notice-text">
+              <h4>Règle d'Or de la Curiosité & du Suspense</h4>
+              <p>
+                <strong>Aucune réponse n'est révélée pendant la partie</strong> ! Cliquez et le composant suivant s'enchaîne instantanément sans temps mort. Les camarades qui regardent ne peuvent pas tricher, et tout le monde attend le <strong>Podium Final</strong> pour découvrir qui a triomphé !
+              </p>
+            </div>
+          </div>
+
+          <!-- Start Button -->
+          <button id="btn-start-game" class="btn-start">
+            <span>LANCER LE CHALLENGE</span> 🚀
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: TURN TRANSITION INTRO
+         ========================================================= -->
+    <section id="screen-turn-intro" class="screen">
+      <div class="turn-intro-card panel">
+        <div id="turn-avatar" class="turn-avatar-huge">🚀</div>
+        <div id="turn-player-name" class="turn-player-name">Joueur 1</div>
+        <div class="turn-info-pill">
+          <span>🎯</span> Prenez les commandes !
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.5;">
+          Identifiez chaque image le plus vite possible.<br>
+          Vos réponses sont scellées et le verdict sera révélé sur le <strong>Podium</strong> !
+        </p>
+
+        <button id="btn-begin-round" class="btn-launch-turn">
+          DÉMARRER MON TOUR ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: GAMEPLAY (QUIZ FAST ARCADE SANS SPOILER)
+         ========================================================= -->
+    <section id="screen-game" class="screen">
+      <div class="game-container">
+        <!-- Top Status Bar -->
+        <div class="game-top-bar">
+          <div class="current-player-pill">
+            <span id="game-player-avatar" class="player-avatar-small">🚀</span>
+            <span id="game-player-name">Joueur 1</span>
+          </div>
+
+          <div class="game-progress-wrap">
+            <div id="game-progress-text" class="progress-text">Question 1 / 7</div>
+            <div id="game-progress-dots" class="progress-dots"></div>
+          </div>
+
+          <div class="stealth-status-pill">
+            <span>🔒</span> <span>Score Verrouillé</span>
+          </div>
+        </div>
+
+        <!-- Timer Bar -->
+        <div class="timer-container">
+          <div id="game-timer-bar" class="timer-bar"></div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-card">
+          <div id="game-timer-numeric" class="timer-numeric">
+            <span>⏱️</span> <span id="game-timer-seconds">10.0</span>s
+          </div>
+
+          <div class="image-frame">
+            <img id="peripheral-img" class="peripheral-image" src="" alt="Périphérique à identifier">
+          </div>
+
+          <div class="question-prompt">Quel est le nom exact de ce périphérique ?</div>
+
+          <!-- 4 Choix -->
+          <div id="choices-grid" class="choices-grid">
+            <!-- Boutons générés dynamiquement -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: SUSPENSE TURN TRANSITION (Entre les tours)
+         ========================================================= -->
+    <section id="screen-turn-feedback" class="screen">
+      <div class="suspense-turn-container panel">
+        <div class="suspense-lock-icon">🔒</div>
+        <h2 id="suspense-round-title" class="title-large" style="font-size: 1.8rem;">Tour Scellé pour Joueur 1 !</h2>
+        <p class="subtitle" style="margin-bottom: 1.25rem;">Toutes vos réponses ont été enregistrées dans l'urne secrète.</p>
+
+        <div class="suspense-mystery-card">
+          <div style="font-size: 1.2rem; font-weight: 800; color: #fbbf24;">❓ Résultat Mystère...</div>
+          <div style="font-size: 0.9rem; color: #cbd5e1;">
+            Avez-vous fait un sans-faute ? Avez-vous été plus rapide que vos adversaires ?
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+            Le dénouement complet sera affiché lors de la cérémonie du podium !
+          </div>
+        </div>
+
+        <button id="btn-continue-tournament" class="btn-start" style="margin-top: 1rem;">
+          <span id="btn-continue-text">Passer au Joueur Suivant</span> ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 5: DRAMATIC DRUMROLL (Suspense avant Podium)
+         ========================================================= -->
+    <section id="screen-drumroll" class="screen">
+      <div class="drumroll-container panel">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🥁</div>
+        <h2 class="title-large" style="font-size: 2rem;">Dépouillement des Scores...</h2>
+        <p class="subtitle">Calcul de la précision et des bonus de vitesse</p>
+        <div id="drumroll-countdown" class="drumroll-number">3</div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 6: FINAL PODIUM & CORRECTIONS
+         ========================================================= -->
+    <section id="screen-podium" class="screen">
+      <div class="podium-screen-container">
+        <h2 class="title-large">🏆 LE PODIUM DES VAINQUEURS 🏆</h2>
+        <p class="subtitle">Le suspense prend fin ! Voici le classement officiel de l'épreuve.</p>
+
+        <!-- Visual 3D Podium Stage -->
+        <div id="podium-stage" class="podium-stage">
+          <!-- Injecté par JS selon Solo, Duo ou Trio -->
+        </div>
+
+        <!-- Classement Détaillé -->
+        <div class="leaderboard-panel">
+          <h3 style="text-align: left; margin-bottom: 1rem; font-size: 1.1rem; color: var(--accent-cyan); font-weight: 800;">
+            📊 Résultats et Performances Comparées
+          </h3>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Rang</th>
+                <th>Participant</th>
+                <th>Score Total</th>
+                <th>Précision</th>
+                <th>Bonnes Réponses</th>
+                <th>Temps Moyen</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody">
+              <!-- Injecté par JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Actions Principales -->
+        <div class="podium-actions">
+          <button id="btn-rematch" class="btn-start" style="width: auto; margin-top: 0; padding: 0.85rem 1.8rem;">
+            <span>🔄 Revanche Immédiate</span>
+          </button>
+          <button id="btn-new-challenge" class="btn-secondary">
+            <span>⚙️ Nouveau Défi</span>
+          </button>
+          <button id="btn-toggle-review" class="btn-secondary">
+            <span>🔍 Voir le Dépouillement des Réponses</span>
+          </button>
+
+        </div>
+
+        <!-- Section 1 : Dépouillement Question par Question (Curiosité satisfaite) -->
+        <div id="review-section" class="review-section" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h3 style="color:var(--accent-cyan); font-weight:800; font-size:1.15rem;">
+              🔍 Dépouillement des Réponses & Corrections
+            </h3>
+            <span style="color:var(--text-muted); font-size:0.85rem; cursor:pointer;" id="btn-close-review">Fermer ✖</span>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+            Découvrez pour chaque image le nom officiel, sa catégorie et les réponses de chaque joueur.
+          </p>
+          <div id="review-grid" class="review-grid">
+            <!-- Injecté dynamiquement -->
+          </div>
+        </div>
+
+
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================
+       DATASET : 22 PÉRIPHÉRIQUES 100% VÉRIFIÉS VISUELLEMENT
+       ========================================================= */
+    const PERIPHERALS_DATA = [
+      // --- ENTRÉE (9) ---
+      {
+        id: "lecteur_code_barres",
+        name: "Lecteur de code-barres (Douchette)",
+        category: "Entrée",
+        categoryLabel: "Entrée",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/lecteur_code_barres.png",
+        description: "Lit par faisceau optique les codes-barres sur les articles et transmet le code à l'ordinateur.",
+        difficulty: 2,
+        distractors: ["Scanner à plat", "Webcam", "Manette de jeu"]
+      },
+      {
+        id: "clavier",
+        name: "Clavier",
+        category: "Entrée",
+        categoryLabel: "Entrée",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/clavier.png",
+        description: "Permet de saisir des textes, chiffres et d'exécuter des commandes pour l'ordinateur.",
+        difficulty: 1,
+        distractors: ["Souris", "Scanner à plat", "Tablette graphique"]
+      },
+      {
+        id: "scanner",
+        name: "Scanner à plat",
+        category: "Entrée",
+        categoryLabel: "Entrée",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/scanner.png",
+        description: "Numérise des documents papier ou photos physiques pour les transformer en fichiers numériques.",
+        difficulty: 2,
+        distractors: ["Imprimante classique", "Tablette graphique", "Lecteur de code-barres"]
+      },
+      {
+        id: "tablette_graphique",
+        name: "Tablette graphique",
+        category: "Entrée",
+        categoryLabel: "Entrée",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/tablette_graphique.png",
+        description: "Surface sensible au stylet permettant aux illustrateurs de dessiner directement sur ordinateur.",
+        difficulty: 2,
+        distractors: ["Écran tactile", "Souris", "Scanner à plat"]
+      },
+      {
+        id: "souris",
+        name: "Souris",
+        category: "Entrée",
+        categoryLabel: "Entrée",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/souris.png",
+        description: "Dispositif de pointage servant à diriger le curseur, cliquer et sélectionner des éléments à l'écran.",
+        difficulty: 1,
+        distractors: ["Manette de jeu", "Tablette graphique", "Clavier"]
+      },
+      {
+        id: "microphone",
+        name: "Microphone",
+        category: "Entrée",
+        categoryLabel: "Entrée",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/microphone.png",
+        description: "Capte les ondes sonores et la voix pour les envoyer sous format audio numérique au PC.",
+        difficulty: 1,
+        distractors: ["Haut-parleurs", "Casque audio", "Webcam"]
+      },
+      {
+        id: "lecteur_optique",
+        name: "Lecteur CD/DVD externe",
+        category: "Entrée",
+        categoryLabel: "Entrée / Stockage",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/lecteur_optique.png",
+        description: "Lecteur optique amovible permettant de lire des disques CD ou DVD via connexion USB.",
+        difficulty: 2,
+        distractors: ["Disque dur externe", "Clé USB", "Disque DVD"]
+      },
+      {
+        id: "manette_jeu",
+        name: "Manette de jeu (Gamepad)",
+        category: "Entrée",
+        categoryLabel: "Entrée",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/manette_jeu.png",
+        description: "Contrôleur de jeu muni de boutons et joysticks pour piloter les actions dans les jeux.",
+        difficulty: 2,
+        distractors: ["Souris", "Clavier", "Casque audio"]
+      },
+      {
+        id: "webcam",
+        name: "Webcam",
+        category: "Entrée",
+        categoryLabel: "Entrée",
+        categoryBadge: "badge-entree",
+        file: "images_quiz/webcam.png",
+        description: "Petite caméra vidéo transmettant en temps réel l'image de l'utilisateur à l'ordinateur.",
+        difficulty: 1,
+        distractors: ["Scanner à plat", "Vidéoprojecteur", "Écran"]
+      },
+
+      // --- SORTIE (5) ---
+      {
+        id: "imprimante",
+        name: "Imprimante classique",
+        category: "Sortie",
+        categoryLabel: "Sortie",
+        categoryBadge: "badge-sortie",
+        file: "images_quiz/imprimante.png",
+        description: "Restitue les documents informatiques sur support papier avec de l'encre.",
+        difficulty: 1,
+        distractors: ["Scanner à plat", "Vidéoprojecteur", "Tablette graphique"]
+      },
+      {
+        id: "videoprojecteur",
+        name: "Vidéoprojecteur (Datashow)",
+        category: "Sortie",
+        categoryLabel: "Sortie",
+        categoryBadge: "badge-sortie",
+        file: "images_quiz/videoprojecteur.png",
+        description: "Projette l'écran de l'ordinateur sur une grande surface murale pour une audience.",
+        difficulty: 2,
+        distractors: ["Écran (Moniteur)", "Scanner à plat", "Webcam"]
+      },
+      {
+        id: "haut_parleurs",
+        name: "Haut-parleurs (Enceintes)",
+        category: "Sortie",
+        categoryLabel: "Sortie",
+        categoryBadge: "badge-sortie",
+        file: "images_quiz/haut_parleurs.png",
+        description: "Diffusent la musique, la voix et les alertes sonores de l'ordinateur dans la pièce.",
+        difficulty: 1,
+        distractors: ["Microphone", "Casque audio", "Vidéoprojecteur"]
+      },
+      {
+        id: "casque_audio",
+        name: "Casque audio",
+        category: "Sortie",
+        categoryLabel: "Sortie",
+        categoryBadge: "badge-sortie",
+        file: "images_quiz/casque_audio.png",
+        description: "Diffuse les sons directement aux oreilles de l'utilisateur sans micro intégré.",
+        difficulty: 1,
+        distractors: ["Haut-parleurs", "Microphone", "Micro-casque"]
+      },
+      {
+        id: "ecran",
+        name: "Écran (Moniteur)",
+        category: "Sortie",
+        categoryLabel: "Sortie",
+        categoryBadge: "badge-sortie",
+        file: "images_quiz/ecran.png",
+        description: "Affiche visuellement l'image, les fenêtres, textes et vidéos provenant de l'ordinateur.",
+        difficulty: 1,
+        distractors: ["Vidéoprojecteur", "Tablette graphique", "Scanner à plat"]
+      },
+
+      // --- STOCKAGE (5) ---
+      {
+        id: "disque_dur_externe",
+        name: "Disque dur externe",
+        category: "Stockage",
+        categoryLabel: "Stockage",
+        categoryBadge: "badge-stockage",
+        file: "images_quiz/disque_dur_externe.png",
+        description: "Boîtier portable contenant un disque de grande capacité branché par câble USB pour les sauvegardes.",
+        difficulty: 2,
+        distractors: ["Disque dur interne", "Clé USB", "Lecteur optique"]
+      },
+      {
+        id: "disque_dur_interne",
+        name: "Disque dur interne",
+        category: "Stockage",
+        categoryLabel: "Stockage",
+        categoryBadge: "badge-stockage",
+        file: "images_quiz/disque_dur_interne.png",
+        description: "Installé dans l'unité centrale, il conserve de manière permanente Windows et tous les programmes.",
+        difficulty: 2,
+        distractors: ["Disque dur externe", "Carte mère", "Alimentation PC"]
+      },
+      {
+        id: "cle_usb",
+        name: "Clé USB",
+        category: "Stockage",
+        categoryLabel: "Stockage",
+        categoryBadge: "badge-stockage",
+        file: "images_quiz/cle_usb.png",
+        description: "Petite mémoire flash amovible très pratique pour transférer des fichiers entre ordinateurs.",
+        difficulty: 1,
+        distractors: ["Carte mémoire (MicroSD)", "Disque dur externe", "Lecteur optique"]
+      },
+      {
+        id: "disque_cd_dvd",
+        name: "Disque DVD / CD",
+        category: "Stockage",
+        categoryLabel: "Stockage",
+        categoryBadge: "badge-stockage",
+        file: "images_quiz/disque_cd_dvd.png",
+        description: "Disque optique en polycarbonate gravé par laser pour archiver données, films ou musiques.",
+        difficulty: 2,
+        distractors: ["Lecteur optique", "Disque dur externe", "Carte mémoire"]
+      },
+      {
+        id: "carte_memoire",
+        name: "Carte mémoire (MicroSD)",
+        category: "Stockage",
+        categoryLabel: "Stockage",
+        categoryBadge: "badge-stockage",
+        file: "images_quiz/carte_memoire.png",
+        description: "Mini-carte mémoire utilisée dans les smartphones, appareils photo et lue sur ordinateur.",
+        difficulty: 2,
+        distractors: ["Clé USB", "Disque dur interne", "Disque DVD"]
+      },
+
+      // --- ENTRÉE / SORTIE (PE-PS) (3) ---
+      {
+        id: "ecran_tactile",
+        name: "Écran tactile",
+        category: "Entrée / Sortie",
+        categoryLabel: "Entrée / Sortie",
+        categoryBadge: "badge-es",
+        file: "images_quiz/ecran_tactile.png",
+        description: "Double rôle : affiche l'image (Sortie) et reçoit les ordres par le toucher du doigt/stylet (Entrée) !",
+        difficulty: 3,
+        distractors: ["Écran classique (Moniteur)", "Tablette graphique", "Scanner à plat"]
+      },
+      {
+        id: "imprimante_multifonction",
+        name: "Imprimante multifonction",
+        category: "Entrée / Sortie",
+        categoryLabel: "Entrée / Sortie",
+        categoryBadge: "badge-es",
+        file: "images_quiz/imprimante_multifonction.png",
+        description: "Double rôle : imprime sur papier (Sortie) et numérise des documents grâce au scanner (Entrée) !",
+        difficulty: 3,
+        distractors: ["Imprimante classique", "Scanner à plat", "Photocopieuse simple"]
+      },
+      {
+        id: "micro_casque",
+        name: "Micro-casque",
+        category: "Entrée / Sortie",
+        categoryLabel: "Entrée / Sortie",
+        categoryBadge: "badge-es",
+        file: "images_quiz/micro_casque.png",
+        description: "Double rôle : écouteurs pour diffuser le son (Sortie) et perche micro pour parler (Entrée) !",
+        difficulty: 3,
+        distractors: ["Casque audio classique", "Microphone sur pied", "Haut-parleurs"]
+      }
+    ];
+
+    /* =========================================================
+       AUDIO SYNTHESIZER (WEB AUDIO API - 100% OFFLINE)
+       ========================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, duration, type = 'sine', gainVal = 0.12) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      }
+
+      // Neutral tap when clicking an answer (reveals nothing!)
+      tap() {
+        this.playTone(600, 0.08, 'triangle', 0.15);
+      }
+
+      tick() {
+        this.playTone(850, 0.03, 'sine', 0.05);
+      }
+
+      drumroll() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        for (let i = 0; i < 15; i++) {
+          setTimeout(() => {
+            this.playTone(180 + i * 15, 0.06, 'triangle', 0.12);
+          }, i * 65);
+        }
+      }
+
+      fanfare() {
+        if (!this.enabled) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 0.38, 'triangle', 0.22), idx * 110);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* =========================================================
+       CONFETTI SYSTEM (CANVAS PARTICLES)
+       ========================================================= */
+    class Confetti {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.particles = [];
+        this.running = false;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      start() {
+        this.particles = [];
+        const colors = ['#fbbf24', '#38bdf8', '#818cf8', '#34d399', '#fb7185', '#f43f5e', '#a78bfa'];
+        for (let i = 0; i < 140; i++) {
+          this.particles.push({
+            x: Math.random() * this.canvas.width,
+            y: Math.random() * -this.canvas.height,
+            size: Math.random() * 8 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            speedY: Math.random() * 4 + 2,
+            speedX: (Math.random() - 0.5) * 3,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 8
+          });
+        }
+        this.running = true;
+        this.animate();
+        setTimeout(() => { this.running = false; }, 6000);
+      }
+
+      animate() {
+        if (!this.running && this.particles.length === 0) {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          return;
+        }
+
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        this.particles.forEach((p, idx) => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rotation += p.rotSpeed;
+
+          this.ctx.save();
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate((p.rotation * Math.PI) / 180);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.5);
+          this.ctx.restore();
+
+          if (p.y > this.canvas.height) {
+            if (this.running) {
+              p.y = -20;
+              p.x = Math.random() * this.canvas.width;
+            } else {
+              this.particles.splice(idx, 1);
+            }
+          }
+        });
+
+        requestAnimationFrame(() => this.animate());
+      }
+    }
+
+    const confetti = new Confetti(document.getElementById('confetti-canvas'));
+
+    /* =========================================================
+       GAME STATE MANAGEMENT
+       ========================================================= */
+    const state = {
+      mode: 'solo',
+      level: 'easy',
+      timePerQuestion: 15,
+      
+      players: [
+        { id: 1, name: 'Joueur 1', avatar: '🚀', score: 0, correct: 0, total: 0, times: [], answers: [] }
+      ],
+      
+      currentPlayerIdx: 0,
+      masterQuestions: [],
+      gameQuestions: [],
+      currentQuestionIdx: 0,
+      
+      currentTimer: null,
+      timeLeft: 10,
+      questionStartTime: 0,
+      locked: false
+    };
+
+    const AVATARS = ['🚀', '⚡', '🎯', '🤖', '🌟', '🦊', '🐱', '🔥', '🛡️', '👑'];
+
+    /* =========================================================
+       DOM ELEMENTS
+       ========================================================= */
+    const screens = {
+      setup: document.getElementById('screen-setup'),
+      turnIntro: document.getElementById('screen-turn-intro'),
+      game: document.getElementById('screen-game'),
+      turnFeedback: document.getElementById('screen-turn-feedback'),
+      drumroll: document.getElementById('screen-drumroll'),
+      podium: document.getElementById('screen-podium')
+    };
+
+    const playersInputsContainer = document.getElementById('players-inputs-container');
+    const btnStartGame = document.getElementById('btn-start-game');
+    const btnSoundToggle = document.getElementById('btn-sound-toggle');
+    const soundIcon = document.getElementById('sound-icon');
+    const soundText = document.getElementById('sound-text');
+    const btnHome = document.getElementById('btn-home');
+
+    // Turn Intro elements
+    const turnAvatar = document.getElementById('turn-avatar');
+    const turnPlayerName = document.getElementById('turn-player-name');
+    const btnBeginRound = document.getElementById('btn-begin-round');
+
+    // Gameplay elements
+    const gamePlayerAvatar = document.getElementById('game-player-avatar');
+    const gamePlayerName = document.getElementById('game-player-name');
+    const gameProgressText = document.getElementById('game-progress-text');
+    const gameProgressDots = document.getElementById('game-progress-dots');
+    const gameTimerBar = document.getElementById('game-timer-bar');
+    const gameTimerSeconds = document.getElementById('game-timer-seconds');
+    const gameTimerNumeric = document.getElementById('game-timer-numeric');
+    const peripheralImg = document.getElementById('peripheral-img');
+    const choicesGrid = document.getElementById('choices-grid');
+
+    // Suspense Turn Feedback elements
+    const suspenseRoundTitle = document.getElementById('suspense-round-title');
+    const btnContinueTournament = document.getElementById('btn-continue-tournament');
+    const btnContinueText = document.getElementById('btn-continue-text');
+
+    // Drumroll elements
+    const drumrollCountdown = document.getElementById('drumroll-countdown');
+
+    // Podium elements
+    const podiumStage = document.getElementById('podium-stage');
+    const leaderboardTbody = document.getElementById('leaderboard-tbody');
+    const btnRematch = document.getElementById('btn-rematch');
+    const btnNewChallenge = document.getElementById('btn-new-challenge');
+    const btnToggleReview = document.getElementById('btn-toggle-review');
+    const reviewSection = document.getElementById('review-section');
+    const reviewGrid = document.getElementById('review-grid');
+    const btnCloseReview = document.getElementById('btn-close-review');
+
+    /* =========================================================
+       NAVIGATION & SETTINGS
+       ========================================================= */
+    function switchScreen(screenKey) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[screenKey].classList.add('active');
+      btnHome.style.display = (screenKey === 'setup') ? 'none' : 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    btnSoundToggle.addEventListener('click', () => {
+      sound.enabled = !sound.enabled;
+      if (sound.enabled) {
+        sound.init();
+        soundIcon.textContent = '🔊';
+        soundText.textContent = 'Son Activé';
+      } else {
+        soundIcon.textContent = '🔇';
+        soundText.textContent = 'Son Coupé';
+      }
+    });
+
+    btnHome.addEventListener('click', () => {
+      if (confirm('Voulez-vous abandonner et revenir au menu principal ?')) {
+        clearInterval(state.currentTimer);
+        switchScreen('setup');
+      }
+    });
+
+    // Mode Selection
+    document.querySelectorAll('.mode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state.mode = card.dataset.mode;
+        renderPlayerInputs();
+      });
+    });
+
+    // Chrono calibré selon la difficulté : Facile = 15s, Moyen = 10s, Difficile = 7s
+    const LEVEL_TIMES = {
+      easy: 15,
+      medium: 10,
+      hard: 7
+    };
+
+    // Difficulty Selection & Time Adjustment
+    document.querySelectorAll('.diff-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state.level = card.dataset.level;
+        state.timePerQuestion = LEVEL_TIMES[state.level] || 10;
+      });
+    });
+
+    function renderPlayerInputs() {
+      let count = 1;
+      if (state.mode === 'duo') count = 2;
+      if (state.mode === 'trio') count = 3;
+
+      const existingNames = state.players.map(p => p.name);
+      const existingAvatars = state.players.map(p => p.avatar);
+
+      state.players = [];
+      playersInputsContainer.innerHTML = '';
+
+      for (let i = 0; i < count; i++) {
+        const defaultName = existingNames[i] || `Joueur ${i + 1}`;
+        const defaultAvatar = existingAvatars[i] || AVATARS[i % AVATARS.length];
+
+        state.players.push({
+          id: i + 1,
+          name: defaultName,
+          avatar: defaultAvatar,
+          score: 0,
+          correct: 0,
+          total: 0,
+          times: [],
+          answers: []
+        });
+
+        const card = document.createElement('div');
+        card.className = `player-card-input p${i + 1}`;
+        card.innerHTML = `
+          <div class="player-input-label">Participant #${i + 1}</div>
+          <input type="text" class="player-name-input" data-idx="${i}" value="${defaultName}" maxlength="16" placeholder="Nom du joueur">
+          <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">Avatar :</div>
+          <div class="avatar-picker" data-idx="${i}">
+            ${AVATARS.map(av => `
+              <button type="button" class="avatar-btn ${av === defaultAvatar ? 'active' : ''}" data-avatar="${av}">${av}</button>
+            `).join('')}
+          </div>
+        `;
+        playersInputsContainer.appendChild(card);
+      }
+
+      document.querySelectorAll('.player-name-input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          state.players[idx].name = e.target.value.trim() || `Joueur ${idx + 1}`;
+        });
+      });
+
+      document.querySelectorAll('.avatar-picker').forEach(picker => {
+        picker.addEventListener('click', (e) => {
+          const btn = e.target.closest('.avatar-btn');
+          if (!btn) return;
+          const idx = parseInt(picker.dataset.idx, 10);
+          picker.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.players[idx].avatar = btn.dataset.avatar;
+        });
+      });
+    }
+
+    renderPlayerInputs();
+
+    /* =========================================================
+       QUESTION GENERATION
+       ========================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateRoundQuestions() {
+      let pool = [];
+      if (state.level === 'easy') {
+        // 7 questions parmi le niveau facile
+        const easyPool = PERIPHERALS_DATA.filter(p => p.difficulty === 1);
+        pool = shuffleArray(easyPool).slice(0, 7);
+      } else if (state.level === 'medium') {
+        // 10 questions parmi facile et moyen
+        const medPool = PERIPHERALS_DATA.filter(p => p.difficulty <= 2);
+        pool = shuffleArray(medPool).slice(0, 10);
+      } else {
+        // Expert : Toutes les 22 images sans exception
+        pool = shuffleArray(PERIPHERALS_DATA);
+      }
+
+      return pool.map(item => {
+        let distractors = [...item.distractors];
+        if (distractors.length < 3) {
+          const others = PERIPHERALS_DATA.filter(p => p.id !== item.id && !distractors.includes(p.name));
+          shuffleArray(others).slice(0, 3 - distractors.length).forEach(o => distractors.push(o.name));
+        }
+        const choices = shuffleArray([item.name, ...distractors.slice(0, 3)]);
+        return {
+          item: item,
+          choices: choices,
+          correctAnswer: item.name
+        };
+      });
+    }
+
+    btnStartGame.addEventListener('click', () => {
+      sound.init();
+      state.players.forEach(p => {
+        p.score = 0;
+        p.correct = 0;
+        p.total = 0;
+        p.times = [];
+        p.answers = [];
+      });
+
+      // Master set généré pour équité parfaite entre tous les joueurs
+      state.masterQuestions = generateRoundQuestions();
+      state.currentPlayerIdx = 0;
+      showTurnIntro();
+    });
+
+    /* =========================================================
+       TURN INTRO
+       ========================================================= */
+    function showTurnIntro() {
+      const player = state.players[state.currentPlayerIdx];
+      turnAvatar.textContent = player.avatar;
+      turnPlayerName.textContent = player.name;
+      switchScreen('turnIntro');
+    }
+
+    btnBeginRound.addEventListener('click', () => {
+      // Questions mélangées pour ce joueur
+      state.gameQuestions = shuffleArray(state.masterQuestions);
+      state.currentQuestionIdx = 0;
+      startPlayerQuiz();
+    });
+
+    /* =========================================================
+       QUIZ FAST ARCADE (SANS FEEDBACK - CURIOSITÉ MAXIMALE)
+       ========================================================= */
+    function startPlayerQuiz() {
+      switchScreen('game');
+      renderProgressDots();
+      loadQuestion();
+    }
+
+    function renderProgressDots() {
+      gameProgressDots.innerHTML = '';
+      state.gameQuestions.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.className = `progress-dot ${idx === 0 ? 'current' : ''}`;
+        dot.id = `dot-${idx}`;
+        gameProgressDots.appendChild(dot);
+      });
+    }
+
+    function updateTopBar() {
+      const player = state.players[state.currentPlayerIdx];
+      gamePlayerAvatar.textContent = player.avatar;
+      gamePlayerName.textContent = player.name;
+      gameProgressText.textContent = `Question ${state.currentQuestionIdx + 1} / ${state.gameQuestions.length}`;
+
+      state.gameQuestions.forEach((_, idx) => {
+        const dot = document.getElementById(`dot-${idx}`);
+        if (!dot) return;
+        if (idx < state.currentQuestionIdx) {
+          dot.className = 'progress-dot done';
+        } else if (idx === state.currentQuestionIdx) {
+          dot.className = 'progress-dot current';
+        } else {
+          dot.className = 'progress-dot';
+        }
+      });
+    }
+
+    function loadQuestion() {
+      state.locked = false;
+      const q = state.gameQuestions[state.currentQuestionIdx];
+      const item = q.item;
+
+      updateTopBar();
+
+      // Image du composant
+      peripheralImg.src = item.file;
+      peripheralImg.onerror = () => {
+        peripheralImg.src = `les periphériques/${encodeURIComponent(item.name)}.png`;
+      };
+
+      // 4 Choix avec touches A, B, C, D
+      choicesGrid.innerHTML = '';
+      const keyLabels = ['A', 'B', 'C', 'D'];
+      q.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `
+          <div class="choice-key">${keyLabels[idx]}</div>
+          <span class="choice-text">${choice}</span>
+        `;
+        btn.addEventListener('click', () => handleChoiceSelect(choice, btn));
+        choicesGrid.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(state.currentTimer);
+      state.timeLeft = state.timePerQuestion;
+      state.questionStartTime = Date.now();
+
+      gameTimerBar.style.width = '100%';
+      gameTimerBar.className = 'timer-bar';
+      gameTimerNumeric.className = 'timer-numeric';
+      gameTimerSeconds.textContent = state.timeLeft.toFixed(1);
+
+      const intervalMs = 100;
+      state.currentTimer = setInterval(() => {
+        state.timeLeft -= (intervalMs / 1000);
+
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          clearInterval(state.currentTimer);
+          handleTimeUp();
+          return;
+        }
+
+        const pct = Math.max(0, (state.timeLeft / state.timePerQuestion) * 100);
+        gameTimerBar.style.width = `${pct}%`;
+        gameTimerSeconds.textContent = state.timeLeft.toFixed(1);
+
+        if (state.timeLeft <= 3) {
+          gameTimerBar.className = 'timer-bar critical';
+          gameTimerNumeric.className = 'timer-numeric urgent';
+          sound.tick();
+        } else if (state.timeLeft <= 5) {
+          gameTimerBar.className = 'timer-bar warning';
+        }
+      }, intervalMs);
+    }
+
+    function handleChoiceSelect(selectedAnswer, clickedBtn) {
+      if (state.locked) return;
+      state.locked = true;
+      clearInterval(state.currentTimer);
+
+      sound.tap(); // Bruit neutre de validation, ne révèle rien !
+
+      const responseTime = (Date.now() - state.questionStartTime) / 1000;
+      const player = state.players[state.currentPlayerIdx];
+      const q = state.gameQuestions[state.currentQuestionIdx];
+      const isCorrect = (selectedAnswer === q.correctAnswer);
+
+      player.total++;
+      player.times.push(responseTime);
+      player.answers.push({
+        item: q.item,
+        selected: selectedAnswer,
+        correct: isCorrect,
+        time: responseTime
+      });
+
+      if (isCorrect) {
+        player.correct++;
+        // 100 base + bonus vitesse
+        const speedBonus = Math.round(state.timeLeft * 10);
+        player.score += (100 + speedBonus);
+      }
+
+      // Effet visuel neutre ultra-bref pour confirmer le clic
+      if (clickedBtn) {
+        clickedBtn.classList.add('selected-neutral');
+      }
+
+      // ENCHAÎNEMENT IMMÉDIAT SANS TEMPS MORT (0.18s)
+      setTimeout(() => {
+        advanceNextQuestion();
+      }, 180);
+    }
+
+    function handleTimeUp() {
+      if (state.locked) return;
+      state.locked = true;
+
+      const player = state.players[state.currentPlayerIdx];
+      const q = state.gameQuestions[state.currentQuestionIdx];
+
+      player.total++;
+      player.times.push(state.timePerQuestion);
+      player.answers.push({
+        item: q.item,
+        selected: "Temps Écoulé ⏱️",
+        correct: false,
+        time: state.timePerQuestion
+      });
+
+      setTimeout(() => {
+        advanceNextQuestion();
+      }, 180);
+    }
+
+    function advanceNextQuestion() {
+      state.currentQuestionIdx++;
+      if (state.currentQuestionIdx < state.gameQuestions.length) {
+        loadQuestion();
+      } else {
+        finishPlayerTurn();
+      }
+    }
+
+    // Keyboard support (1, 2, 3, 4 ou A, B, C, D)
+    window.addEventListener('keydown', (e) => {
+      if (screens.game.classList.contains('active') && !state.locked) {
+        const keys = ['1', '2', '3', '4', 'a', 'b', 'c', 'd', 'A', 'B', 'C', 'D'];
+        const map = {
+          '1': 0, 'a': 0, 'A': 0,
+          '2': 1, 'b': 1, 'B': 1,
+          '3': 2, 'c': 2, 'C': 2,
+          '4': 3, 'd': 3, 'D': 3
+        };
+        if (keys.includes(e.key)) {
+          const idx = map[e.key];
+          const buttons = choicesGrid.querySelectorAll('.choice-btn');
+          if (buttons[idx]) buttons[idx].click();
+        }
+      }
+    });
+
+    /* =========================================================
+       END OF TURN (SUSPENSE ABSOLU - AUCUN SCORE DÉVOILÉ)
+       ========================================================= */
+    function finishPlayerTurn() {
+      clearInterval(state.currentTimer);
+      const player = state.players[state.currentPlayerIdx];
+
+      suspenseRoundTitle.textContent = `Tour Scellé pour ${player.name} !`;
+
+      const hasNextPlayer = (state.currentPlayerIdx + 1 < state.players.length);
+      if (hasNextPlayer) {
+        const nextPlayer = state.players[state.currentPlayerIdx + 1];
+        btnContinueText.textContent = `Passer à ${nextPlayer.name} (${nextPlayer.avatar})`;
+      } else {
+        btnContinueText.textContent = `RÉVÉLER LE GRAND PODIUM 🏆`;
+      }
+
+      switchScreen('turnFeedback');
+    }
+
+    btnContinueTournament.addEventListener('click', () => {
+      state.currentPlayerIdx++;
+      if (state.currentPlayerIdx < state.players.length) {
+        showTurnIntro();
+      } else {
+        triggerDrumrollPodium();
+      }
+    });
+
+    /* =========================================================
+       DRAMATIC DRUMROLL AVANT PODIUM
+       ========================================================= */
+    function triggerDrumrollPodium() {
+      switchScreen('drumroll');
+      sound.drumroll();
+
+      let count = 3;
+      drumrollCountdown.textContent = count;
+      const interval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          drumrollCountdown.textContent = count;
+        } else {
+          clearInterval(interval);
+          revealPodium();
+        }
+      }, 750);
+    }
+
+    /* =========================================================
+       PODIUM & RÉVÉLATION FINALE DES SCORES
+       ========================================================= */
+    function revealPodium() {
+      switchScreen('podium');
+      sound.fanfare();
+      confetti.start();
+
+      const ranked = [...state.players].sort((a, b) => b.score - a.score);
+
+      podiumStage.innerHTML = '';
+
+      if (state.mode === 'solo') {
+        const p = ranked[0];
+        const acc = p.total > 0 ? Math.round((p.correct / p.total) * 100) : 0;
+        let rankBadge = '🥇 Maître Suprême';
+        if (acc < 75) rankBadge = '🥈 Technicien Averti';
+        if (acc < 50) rankBadge = '🥉 Apprenti Explorateur';
+
+        podiumStage.innerHTML = `
+          <div class="podium-column first" style="width: 260px;">
+            <div class="podium-player-card">
+              <div class="podium-crown">👑</div>
+              <div class="podium-avatar-circle">${p.avatar}</div>
+              <div class="podium-player-name">${p.name}</div>
+              <div class="podium-player-score">${p.score.toLocaleString()} PTS</div>
+              <div style="font-size:0.85rem; color:#34d399; font-weight:800; margin-top:3px;">
+                ${rankBadge} (${p.correct}/${p.total} - ${acc}%)
+              </div>
+            </div>
+            <div class="podium-pedestal">
+              <div class="pedestal-rank">1</div>
+              <div class="pedestal-label">CHAMPION SOLO</div>
+            </div>
+          </div>
+        `;
+      } else if (state.mode === 'duo') {
+        const p1 = ranked[0];
+        const p2 = ranked[1];
+
+        podiumStage.innerHTML = `
+          <!-- 2e Place -->
+          <div class="podium-column second">
+            <div class="podium-player-card">
+              <div style="font-size:1.5rem; margin-bottom:2px;">🥈</div>
+              <div class="podium-avatar-circle">${p2.avatar}</div>
+              <div class="podium-player-name">${p2.name}</div>
+              <div class="podium-player-score">${p2.score.toLocaleString()} PTS</div>
+            </div>
+            <div class="podium-pedestal">
+              <div class="pedestal-rank">2</div>
+              <div class="pedestal-label">2E PLACE</div>
+            </div>
+          </div>
+
+          <!-- 1ère Place -->
+          <div class="podium-column first">
+            <div class="podium-player-card">
+              <div class="podium-crown">👑</div>
+              <div class="podium-avatar-circle">${p1.avatar}</div>
+              <div class="podium-player-name">${p1.name}</div>
+              <div class="podium-player-score">${p1.score.toLocaleString()} PTS</div>
+            </div>
+            <div class="podium-pedestal">
+              <div class="pedestal-rank">1</div>
+              <div class="pedestal-label">CHAMPION</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const p1 = ranked[0];
+        const p2 = ranked[1];
+        const p3 = ranked[2];
+
+        podiumStage.innerHTML = `
+          <!-- 2e Place -->
+          <div class="podium-column second">
+            <div class="podium-player-card">
+              <div style="font-size:1.5rem; margin-bottom:2px;">🥈</div>
+              <div class="podium-avatar-circle">${p2.avatar}</div>
+              <div class="podium-player-name">${p2.name}</div>
+              <div class="podium-player-score">${p2.score.toLocaleString()} PTS</div>
+            </div>
+            <div class="podium-pedestal">
+              <div class="pedestal-rank">2</div>
+              <div class="pedestal-label">2E PLACE</div>
+            </div>
+          </div>
+
+          <!-- 1ère Place -->
+          <div class="podium-column first">
+            <div class="podium-player-card">
+              <div class="podium-crown">👑</div>
+              <div class="podium-avatar-circle">${p1.avatar}</div>
+              <div class="podium-player-name">${p1.name}</div>
+              <div class="podium-player-score">${p1.score.toLocaleString()} PTS</div>
+            </div>
+            <div class="podium-pedestal">
+              <div class="pedestal-rank">1</div>
+              <div class="pedestal-label">CHAMPION</div>
+            </div>
+          </div>
+
+          <!-- 3e Place -->
+          <div class="podium-column third">
+            <div class="podium-player-card">
+              <div style="font-size:1.5rem; margin-bottom:2px;">🥉</div>
+              <div class="podium-avatar-circle">${p3.avatar}</div>
+              <div class="podium-player-name">${p3.name}</div>
+              <div class="podium-player-score">${p3.score.toLocaleString()} PTS</div>
+            </div>
+            <div class="podium-pedestal">
+              <div class="pedestal-rank">3</div>
+              <div class="pedestal-label">3E PLACE</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Leaderboard table
+      leaderboardTbody.innerHTML = '';
+      ranked.forEach((p, idx) => {
+        const tr = document.createElement('tr');
+        if (idx === 0) tr.className = 'champion-row';
+
+        const acc = p.total > 0 ? Math.round((p.correct / p.total) * 100) : 0;
+        const avgTime = p.times.length > 0 
+          ? (p.times.reduce((a, b) => a + b, 0) / p.times.length).toFixed(1)
+          : '0.0';
+
+        let medal = (idx === 0) ? '🥇' : (idx === 1) ? '🥈' : '🥉';
+
+        tr.innerHTML = `
+          <td style="font-weight: 800;">${medal} #${idx + 1}</td>
+          <td style="font-weight: 700;">
+            <span style="font-size: 1.2rem; margin-right: 0.3rem;">${p.avatar}</span>
+            <span>${p.name}</span>
+          </td>
+          <td style="font-weight: 900; color: #fbbf24;">${p.score.toLocaleString()} pts</td>
+          <td style="font-weight: 800; color: #34d399;">${acc}%</td>
+          <td>${p.correct} / ${p.total}</td>
+          <td>${avgTime}s</td>
+        `;
+        leaderboardTbody.appendChild(tr);
+      });
+
+      renderReviewSection();
+    }
+
+    /* =========================================================
+       DÉPOUILLEMENT DÉTAILLÉ (RÉPONSES & CURIOSITÉ SATISFAITE)
+       ========================================================= */
+    function renderReviewSection() {
+      reviewGrid.innerHTML = '';
+
+      // Collect all items from the master questions
+      state.masterQuestions.forEach(q => {
+        const item = q.item;
+        const card = document.createElement('div');
+        card.className = 'review-item-card';
+
+        // Check what each player answered
+        let playerResultsHtml = '<div style="margin-top:0.4rem; display:flex; flex-direction:column; gap:0.25rem;">';
+        state.players.forEach(p => {
+          const ans = p.answers.find(a => a.item.id === item.id);
+          if (ans) {
+            const isGood = ans.correct;
+            const icon = isGood ? '✅' : '❌';
+            const color = isGood ? '#34d399' : '#fb7185';
+            playerResultsHtml += `
+              <div style="font-size:0.75rem; color:${color}; font-weight:700;">
+                ${p.avatar} ${p.name}: ${icon} <em>"${ans.selected}"</em>
+              </div>
+            `;
+          }
+        });
+        playerResultsHtml += '</div>';
+
+        card.innerHTML = `
+          <img src="${item.file}" class="review-thumb" alt="${item.name}">
+          <div class="review-info">
+            <div class="review-name">${item.name}</div>
+            <span class="category-badge ${item.categoryBadge}">${item.categoryLabel}</span>
+            <div class="review-desc">${item.description}</div>
+            ${playerResultsHtml}
+          </div>
+        `;
+        reviewGrid.appendChild(card);
+      });
+    }
+
+    // Toggle Review
+    btnToggleReview.addEventListener('click', () => {
+      const isVisible = (reviewSection.style.display === 'block');
+      reviewSection.style.display = isVisible ? 'none' : 'block';
+      if (!isVisible) {
+        reviewSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+    btnCloseReview.addEventListener('click', () => {
+      reviewSection.style.display = 'none';
+    });
+
+    // Rematch
+    btnRematch.addEventListener('click', () => {
+      state.players.forEach(p => {
+        p.score = 0;
+        p.correct = 0;
+        p.total = 0;
+        p.times = [];
+        p.answers = [];
+      });
+      state.masterQuestions = generateRoundQuestions();
+      state.currentPlayerIdx = 0;
+      showTurnIntro();
+    });
+
+    // New Challenge
+    btnNewChallenge.addEventListener('click', () => {
+      switchScreen('setup');
+    });
+
+  </script>
+</body>
+</html>

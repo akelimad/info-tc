@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portail des TP Informatique - Challenges Périphériques & Schéma</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-emerald: #10b981;
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 45%),
+        linear-gradient(180deg, #050a14 0%, #0a1122 100%);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .portal-container {
+      max-width: 1500px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .portal-header {
+      margin-bottom: 2.5rem;
+    }
+
+    .portal-badge {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: var(--accent-cyan);
+      padding: 0.35rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .portal-title {
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.75rem;
+    }
+
+    .portal-subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .tp-card {
+      background: var(--bg-card);
+      border: 2px solid #1e293b;
+      border-radius: 1.5rem;
+      padding: 2.25rem 2rem;
+      text-align: left;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    .tp-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      transition: all 0.3s;
+    }
+
+    .tp-card.card-tp1::before {
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+    }
+
+    .tp-card.card-tp2::before {
+      background: linear-gradient(90deg, #34d399, #06b6d4);
+    }
+
+    .tp-card.card-tp3::before {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+    }
+
+    .tp-card.card-tp4::before {
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    }
+
+    .tp-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .tp-card.card-tp1:hover {
+      border-color: #38bdf8;
+      box-shadow: 0 15px 35px rgba(56, 189, 248, 0.25);
+    }
+
+    .tp-card.card-tp2:hover {
+      border-color: #34d399;
+      box-shadow: 0 15px 35px rgba(52, 211, 153, 0.25);
+    }
+
+    .tp-card.card-tp3:hover {
+      border-color: #f59e0b;
+      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.25);
+    }
+
+    .tp-card.card-tp4:hover {
+      border-color: #a855f7;
+      box-shadow: 0 15px 35px rgba(168, 85, 247, 0.25);
+    }
+
+    .card-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-tp1 .card-icon-wrap {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .card-tp2 .card-icon-wrap {
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .card-tp3 .card-icon-wrap {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .card-tp4 .card-icon-wrap {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .card-tp-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-tp1 .card-tp-tag { color: #38bdf8; }
+    .card-tp2 .card-tp-tag { color: #34d399; }
+    .card-tp3 .card-tp-tag { color: #f59e0b; }
+    .card-tp4 .card-tp-tag { color: #c084fc; }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 0.6rem;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .feature-pill {
+      background: #091224;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .card-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.4rem;
+      border-radius: 0.85rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .card-tp1 .card-action-btn {
+      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+    }
+
+    .card-tp2 .card-action-btn {
+      background: linear-gradient(135deg, #059669 0%, #06b6d4 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4);
+    }
+
+    .card-tp3 .card-action-btn {
+      background: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(217, 119, 6, 0.4);
+    }
+
+    .card-tp4 .card-action-btn {
+      background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(147, 51, 234, 0.4);
+    }
+
+    .tp-card:hover .card-action-btn {
+      transform: scale(1.02);
+      filter: brightness(1.1);
+    }
+
+    .portal-footer {
+      margin-top: 3rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 1.25rem;
+      width: 100%;
+    }
+  </style>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+
+  <div class="portal-container">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; width: 100%;">
+      <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <a href="../index.html" style="display: inline-flex; align-items: center; gap: 0.4rem; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; padding: 0.4rem 0.8rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; text-decoration: none;">
+          ⬅ Module 1
+        </a>
+        <a href="../../../index.html" style="display: inline-flex; align-items: center; gap: 0.4rem; background: #0f172a; border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; padding: 0.4rem 0.8rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; text-decoration: none;">
+          🏠 Hub Plateforme
+        </a>
+      </div>
+      <div>
+        <button onclick="if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen();" style="display: inline-flex; align-items: center; gap: 0.4rem; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 0.4rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+          ⛶ Plein Écran (TBI)
+        </button>
+      </div>
+    </div>
+
+    <header class="portal-header">
+      <div class="portal-badge">⚡ Salle Informatique • Activités Pratiques</div>
+      <h1 class="portal-title">Architecture, Périphériques & Connectique PC</h1>
+      <p class="portal-subtitle">
+        Sélectionnez l'activité demandée par votre professeur pour commencer le challenge ou le simulateur de câblage.
+      </p>
+    </header>
+
+    <div class="cards-grid">
+
+      <!-- Carte TP 1 : Reconnaissance des Noms -->
+      <a href="Names_challenge_peripheriques_podium.html" class="tp-card card-tp1">
+        <div>
+          <div class="card-icon-wrap">🎯</div>
+          <div class="card-tp-tag">Activité 1 • Reconnaissance Visuelle</div>
+          <h2 class="card-title">Challenge Nommer les Périphériques</h2>
+          <p class="card-desc">
+            Observez les photos des composants matériels et identifiez leur nom exact parmi les choix proposés avant la fin du chronomètre !
+          </p>
+          <div class="card-features">
+            <span class="feature-pill">⏱️ Chrono calibré</span>
+            <span class="feature-pill">👥 Solo / Duo / Trio</span>
+            <span class="feature-pill">🏆 Podium 3D</span>
+            <span class="feature-pill">🔍 Dépouillement</span>
+          </div>
+        </div>
+        <div class="card-action-btn">
+          <span>Lancer l'Activité 1</span> ➔
+        </div>
+      </a>
+
+      <!-- Carte TP 2 : Drag & Drop au Schéma Fonctionnel -->
+      <a href="challenge_peripheriques_podium.html" class="tp-card card-tp2">
+        <div>
+          <div class="card-icon-wrap">🧩</div>
+          <div class="card-tp-tag">Activité 2 • Schéma Fonctionnel</div>
+          <h2 class="card-title">Challenge Schéma Fonctionnel</h2>
+          <p class="card-desc">
+            Glissez chaque périphérique directement dans sa case du schéma fonctionnel : Entrée, Sortie, Stockage ou PE/PS. Visualisez votre schéma complet à la fin du tour !
+          </p>
+          <div class="card-features">
+            <span class="feature-pill">✋ Glisser-Déposer</span>
+            <span class="feature-pill">🖥️ Schéma interactif</span>
+            <span class="feature-pill">🔒 Zéro spoiler</span>
+            <span class="feature-pill">🏆 Podium 3D</span>
+          </div>
+        </div>
+        <div class="card-action-btn">
+          <span>Lancer l'Activité 2</span> ➔
+        </div>
+      </a>
+
+      
+
+      <!-- Carte TP 4 : Challenge Câbles, Connecteurs & Ports PC -->
+      <a href="challenge_cables_ports_podium.html" class="tp-card card-tp4">
+        <div>
+          <div class="card-icon-wrap">⚡</div>
+          <div class="card-tp-tag">Activité 4 • Challenge Câbles & Ports</div>
+          <h2 class="card-title">Challenge Câbles & Ports PC</h2>
+          <p class="card-desc">
+            Défi multijoueur : identifiez les 7 connecteurs et ports fondamentaux (HDMI, VGA, DVI, DisplayPort, RJ45, USB Type-A, Audio Jack), leurs fonctions et associations pour décrocher l'or sur le podium !
+          </p>
+          <div class="card-features">
+            <span class="feature-pill">⏱️ Chrono calibré</span>
+            <span class="feature-pill">👥 Solo / Duo / Trio</span>
+            <span class="feature-pill">🏆 Podium 3D</span>
+            <span class="feature-pill">📋 Fiche mémo intégrée</span>
+          </div>
+        </div>
+        <div class="card-action-btn">
+          <span>Lancer l'Activité 3</span> ➔
+        </div>
+      </a>
+<!-- Carte TP 3 : Simulateur Câblage & Ports PC -->
+      <a href="simulateur_cablage_pc.html" class="tp-card card-tp3">
+        <div>
+          <div class="card-icon-wrap">🔌</div>
+          <div class="card-tp-tag">Activité 3 • Connectique Réelle</div>
+          <h2 class="card-title">Simulateur Câblage & Ports PC</h2>
+          <p class="card-desc">
+            Style Packet Tracer : Choisissez les câbles appropriés (HDMI, VGA, USB, RJ45, Audio, 220V) pour relier les périphériques à l'unité centrale. Testez l'allumage ou gare à l'explosion !
+          </p>
+          <div class="card-features">
+            <span class="feature-pill">⚡ Câblage interactif</span>
+            <span class="feature-pill">💥 BOOM si erreur</span>
+            <span class="feature-pill">🎯 Missions guidées</span>
+            <span class="feature-pill">📋 Fiche mémo</span>
+          </div>
+        </div>
+        <div class="card-action-btn">
+          <span>Lancer l'Activité 4</span> ➔
+        </div>
+      </a>
+    </div>
+
+    <footer class="portal-footer">
+      Système Informatique • Fonctionnement d'un ordinateur • Fonctionne 100% hors-ligne en réseau local.
+    </footer>
+
+  </div>
+
+</body>
+</html>

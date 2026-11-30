@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 1 : Information, Donnée & Traitement - TP Informatique</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --border-color: #1e293b;
+      --border-accent: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+        linear-gradient(180deg, #050a14 0%, #0a1122 100%);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: #cbd5e1;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    main {
+      flex: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      width: 100%;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 100%);
+      color: #fff;
+      padding: 0.85rem 1.5rem;
+      border-radius: 0.75rem;
+      font-weight: 800;
+      text-decoration: none;
+      margin-top: 1.25rem;
+    }
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+  </style>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+  <header>
+    <a href="../index.html" class="btn-back">⬅ Retour au Module 1</a>
+    <div>
+      <h1 style="font-size:1.1rem; color:#fff;">Séquence 1 : Information & Traitement</h1>
+    </div>
+    <a href="../../../index.html" class="btn-back">🏠 Hub Plateforme</a>
+  </header>
+  <main>
+    <div class="card">
+      <span style="color:var(--accent-cyan); font-weight:800; font-size:0.8rem; text-transform:uppercase;">Atelier d'Investigation Didactique</span>
+      <h2 style="font-size:1.6rem; color:#fff; margin:0.5rem 0 1rem 0;">Activité Pratique • Donnée, Information & Traitement</h2>
+      <p style="color:var(--text-muted); line-height:1.6; margin-bottom:1rem;">
+        Cette activité interactive met les élèves face à une situation-problème réelle : analyser les plaques minéralogiques et vitesses radar. Elle permet de construire la notion de <strong>Donnée</strong>, d'<strong>Information</strong> et de comparer le <strong>Traitement manuel</strong> (lent, sujet aux erreurs de fatigue) avec le <strong>Traitement automatique</strong> par ordinateur.
+      </p>
+      <a href="tp_module1_systeme_info_version_classe.html" class="btn-action">
+        <span>🚀 Lancer le TP Séquence 1 (Version Classe)</span> ➔
+      </a>
+      <a href="tp_module1_systeme_info.html" class="btn-action" style="background:#1e293b; color:#94a3b8; margin-left:0.5rem;">
+        <span>Version Enseignant / Corrigé</span>
+      </a>
+    </div>
+  </main>
+  <footer>
+    Séquence 1 • Tronc Commun Informatique
+  </footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 2 — Chasse au bon outil (Word)</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+<main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
+<script>
+function O(pic,label,sub,ok,why){return {pic:pic,label:label,sub:sub,ok:ok,why:why}}
+M2.pick({
+  mount:'#m2-app', back:'index.html', pass:6,
+  title:'Chasse au bon outil',
+  intro:'8 situations de classe. Pour chacune, choisis la commande Word qui résout le problème.',
+  items:[
+    {q:'Tu veux que le numéro de la page apparaisse en bas de chaque page.',
+     hint:'L\'information se répète automatiquement sur toutes les pages.',
+     options:[O('🔤','Gras','Mettre du texte en évidence',false,'Le gras change l\'apparence des caractères, il n\'ajoute rien en bas de page.'),
+              O('🗓️','Numéro de page','Insérer un champ qui s\'incrémente',true,'La commande Numéro de page insère un champ automatique dans le pied de page.'),
+              O('🖼️','Image','Insérer une photo',false,'Une image n\'évolue pas d\'une page à l\'autre.'),
+              O('💾','Enregistrer sous','Garder une autre version',false,'Cette commande concerne le fichier, pas la mise en page.')]},
+    {q:'Le nom du lycée doit figurer en haut de toutes les pages.',
+     hint:'Cherche la zone répétée en haut de la feuille.',
+     options:[O('📐','Marges','Réglage de la feuille',false,'Les marges définissent l\'espace vide autour du texte.'),
+              O('📑','En-tête','Zone répétée en haut',true,'L\'en-tête s\'affiche en haut de chaque page : idéal pour le nom de l\'établissement.'),
+              O('🔍','Correcteur','Vérifier l\'orthographe',false,'Le correcteur ne place aucun texte dans la page.'),
+              O('🅰️','Police','Changer la typographie',false,'Changer la police modifie l\'apparence des lettres, pas leur emplacement.')]},
+    {q:'Les lignes de ton texte sont trop serrées, tu veux les espacer.',
+     hint:'Il s\'agit de l\'espace vertical entre deux lignes.',
+     options:[O('↕️','Interlignage','Espacement entre les lignes',true,'L\'interlignage règle précisément la distance entre les lignes d\'un paragraphe.'),
+              O('➡️','Aligner à droite','Justification horizontale',false,'L\'alignement agit horizontalement, pas sur la hauteur des lignes.'),
+              O('🖼️','Image','Insérer une illustration',false,'Aucun rapport avec l\'espacement du texte.'),
+              O('📑','En-tête','Zone en haut de page',false,'L\'en-tête ne change pas l\'espacement du corps du texte.')]},
+    {q:'Tu veux insérer une photo de l\'école dans ton document.',
+     hint:'L\'outil se trouve dans l\'onglet Insertion.',
+     options:[O('🖼️','Image','Depuis un fichier ou en ligne',true,'Insertion > Image permet d\'ajouter une photo et de la redimensionner.'),
+              O('📊','Graphique Excel','Créer un diagramme',false,'Cet outil crée un graphique à partir de données chiffrées, pas une photo.'),
+              O('📑','En-tête','Zone répétée',false,'L\'en-tête peut contenir une image, mais l\'outil direct est bien Insertion > Image.'),
+              O('🔤','Gras','Mise en forme du texte',false,'Le gras ne permet pas d\'ajouter une illustration.')]},
+    {q:'Tu veux classer des informations en lignes et colonnes (les notes des élèves).',
+     hint:'Le tableau est l\'outil idéal des données organisées.',
+     options:[O('📋','Tableau','Insertion > Tableau',true,'Un tableau organise les données en lignes et colonnes, et peut être trié.'),
+              O('🖼️','Image','Insérer une photo',false,'Une image fige l\'information : on ne peut pas modifier les cases.'),
+              O('🔍','Correcteur','Orthographe',false,'Le correcteur ne structure pas les données.'),
+              O('🗓️','Numéro de page','Pied de page',false,'Sans rapport avec l\'organisation des données.')]},
+    {q:'Tu veux vérifier les fautes de frappe avant de rendre ton devoir.',
+     hint:'Word peut souligner les mots inconnus.',
+     options:[O('🔍','Correcteur orthographique','F7 ou l\'onglet Révision',true,'Le correcteur propose des corrections et permet d\'ajouter des mots au dictionnaire.'),
+              O('💾','Enregistrer sous','Changer le nom du fichier',false,'Enregistrer ne corrige rien.'),
+              O('📐','Marges','Réglage de la page',false,'Les marges ne corrigent pas l\'orthographe.'),
+              O('🅰️','Police','Changer la fonte',false,'Changer la police ne change pas les fautes.')]},
+    {q:'Tu veux garder l\'original et enregistrer une deuxième version sous un autre nom.',
+     hint:'Ne remplace pas le fichier existant.',
+     options:[O('💾','Enregistrer sous','F12 ou Ctrl+Maj+S',true,'« Enregistrer sous » crée un nouveau fichier sans écraser l\'original.'),
+              O('↩️','Annuler','Ctrl+Z',false,'Annuler revient sur une action, il ne crée pas de copie du fichier.'),
+              O('📑','En-tête','Zone en haut de page',false,'L\'en-tête concerne le contenu, pas le nom du fichier.'),
+              O('➡️','Aligner à droite','Disposition du texte',false,'L\'alignement ne concerne pas l\'enregistrement.')]},
+    {q:'Le texte est trop proche du bord de la feuille à l\'impression.',
+     hint:'Il faut modifier l\'espace entre le texte et le bord du papier.',
+     options:[O('📐','Marges','Onglet Mise en page',true,'Les marges définissent l\'espace vide autour du contenu, y compris à l\'impression.'),
+              O('↕️','Interlignage','Espacement des lignes',false,'L\'interlignage ne déplace pas le texte par rapport au bord de la feuille.'),
+              O('🔤','Gras','Mise en forme des caractères',false,'Le gras n\'a aucune influence sur les bords de la page.'),
+              O('🗓️','Numéro de page','Pied de page',false,'Le numéro de page n\'agit pas sur les marges.')]}
+  ]
+});
+</script>
+</body>
+</html>

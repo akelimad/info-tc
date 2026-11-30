@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 1 — Extensions et logiciels</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+
+<main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
+<script>
+(function(){
+  'use strict';
+  var esc=M2.esc, root=document.getElementById('m2-app');
+  var pairs=[
+    {ext:'.docx',app:'Word',pic:'📄',why:'Le .docx est le format des documents Word (texte mis en forme).'},
+    {ext:'.xlsx',app:'Excel',pic:'📊',why:'Le .xlsx est un classeur Excel : des feuilles de cellules et de formules.'},
+    {ext:'.pptx',app:'PowerPoint',pic:'📽️',why:'Le .pptx est un diaporama PowerPoint (diapositives).'},
+    {ext:'.pdf',app:'Lecteur PDF',pic:'📕',why:'Le PDF fige la mise en page : on le lit avec un lecteur PDF, on ne le modifie pas comme un .docx.'},
+    {ext:'.jpg',app:'Visionneuse d\'images',pic:'🖼️',why:'Le .jpg est une photo : elle s\'ouvre dans une visionneuse ou un logiciel de retouche.'},
+    {ext:'.txt',app:'Bloc-notes',pic:'📃',why:'Le .txt contient du texte brut, sans gras ni couleurs : le Bloc-notes suffit.'},
+    {ext:'.mp3',app:'Lecteur audio',pic:'🎵',why:'Le .mp3 est un fichier son : il faut un lecteur audio.'},
+    {ext:'.exe',app:'Programme installable',pic:'⚙️',why:'Le .exe est un fichier exécutable Windows : il lance l\'installation ou le programme.'},
+    {ext:'.html',app:'Navigateur web',pic:'🌐',why:'Le .html est une page web : le navigateur l\'interprète et l\'affiche.'}
+  ];
+  var right=pairs.slice().reverse(), sel=null, done={}, errors=0, msg='Clique sur une extension, puis sur le logiciel qui sait l\'ouvrir.';
+  var colors=['#38bdf8','#a78bfa','#fbbf24','#34d399','#2dd4bf','#a3e635','#60a5fa','#c084fc','#6ee7b7'];
+
+  function render(){
+    if(Object.keys(done).length===pairs.length){
+      root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 5 • Association</div><div class="m2-title">Extensions et logiciels</div></div><a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
+        '<div class="m2-panel m2-center"><div class="m2-big-emoji">🏆</div><p class="m2-tag" style="margin:.8rem 0">9 / 9 paires trouvées</p>'+
+        '<h2 style="font-size:1.4rem">Association réussie !</h2>'+
+        '<p class="m2-hint" style="margin:.8rem 0 1.3rem">'+errors+' erreur'+(errors>1?'s':'')+' commise'+(errors>1?'s':'')+'. L\'extension d\'un fichier indique son format et donc le logiciel à utiliser.</p>'+
+        '<div class="m2-row" style="justify-content:center"><button class="m2-btn" id="again">↺ Recommencer</button><a class="m2-btn primary" href="../seq2_word/index.html">Séquence suivante ➔</a></div></div>';
+      root.querySelector('#again').onclick=reset;return;
+    }
+    var total=pairs.length, found=Object.keys(done).length;
+    root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 5 • Association</div><div class="m2-title">Extensions et logiciels</div>'+
+      '<p class="m2-sub">Associe chaque extension au logiciel capable d\'ouvrir le fichier. Les paires trouvées partagent un numéro et une couleur.</p></div>'+
+      '<button class="m2-link" id="reset">↺ Réinitialiser</button></div>'+
+      '<div class="m2-panel"><div class="m2-row"><div class="m2-progress m2-spread"><i style="width:'+(found/total*100)+'%"></i></div>'+
+      '<span class="m2-count">'+found+' / '+total+' paires · '+errors+' erreur'+(errors>1?'s':'')+'</span></div>'+
+      '<div class="m2-pairs" style="margin-top:1rem"><div class="m2-paircol" id="left"></div><div class="m2-paircol" id="right"></div></div>'+
+      '<div class="m2-feedback '+(msg.indexOf('✔')===0?'ok':'')+'" id="fb">'+esc(msg)+'</div></div>';
+    root.querySelector('#reset').onclick=reset;
+    var L=root.querySelector('#left'), R=root.querySelector('#right');
+    pairs.forEach(function(p,i){
+      var b=document.createElement('button');b.className='m2-pair';
+      if(done[p.ext]){
+        b.className+=' locked';
+        b.style.setProperty('--pair-color',colors[(done[p.ext]-1)%colors.length]);
+      }
+      if(sel===i&&!done[p.ext])b.className+=' sel';
+      b.innerHTML=(done[p.ext]?'<span class="m2-pair-number" style="background:'+colors[(done[p.ext]-1)%colors.length]+'">'+done[p.ext]+'</span> ':'')+
+        '<span style="font-size:1.2rem">'+p.pic+'</span> '+esc(p.ext)+(done[p.ext]?' ✓':'');
+      b.disabled=!!done[p.ext];
+      b.onclick=function(){if(done[p.ext])return;sel=i;msg='Extension '+p.ext+' sélectionnée : choisis maintenant son logiciel à droite.';render()};
+      L.appendChild(b);
+    });
+    right.forEach(function(p,j){
+      var b=document.createElement('button');b.className='m2-pair';
+      if(done[p.ext]){
+        b.className+=' locked';
+        b.style.setProperty('--pair-color',colors[(done[p.ext]-1)%colors.length]);
+      }
+      b.innerHTML=(done[p.ext]?'<span class="m2-pair-number" style="background:'+colors[(done[p.ext]-1)%colors.length]+'">'+done[p.ext]+'</span> ':'')+
+        p.pic+' '+esc(p.app)+(done[p.ext]?' ✓':'');
+      b.disabled=!!done[p.ext];
+      b.onclick=function(){
+        if(done[p.ext])return;
+        if(sel===null){msg='Commence par choisir une extension à gauche.';render();return}
+        if(pairs[sel].ext===p.ext){
+          done[p.ext]=Object.keys(done).length+1;sel=null;msg='✔ '+p.why;render();return;
+        }
+        errors++;msg=pairs[sel].ext+' ne s\'ouvre pas avec '+p.app+'. Essaie une autre association.';
+        render();
+      };
+      R.appendChild(b);
+    });
+  }
+  function reset(){sel=null;done={};errors=0;msg='Clique sur une extension, puis sur le logiciel qui sait l\'ouvrir.';render()}
+  render();
+})();
+</script>
+</body>
+</html>

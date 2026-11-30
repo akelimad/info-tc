@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 1 — Raccourcis clavier courants</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+<main class="m2-wrap" id="m2-app"></main>
+<script>
+(function(){
+  'use strict';
+  var actions=[
+    'Copier un fichier sans retirer l’original.',
+    'Préparer un fichier à déplacer en le retirant de son emplacement actuel.',
+    'Placer dans ce dossier un élément déjà copié ou coupé.',
+    'Renommer le fichier sélectionné.',
+    'Créer un nouveau dossier à l’emplacement ouvert.',
+    'Sélectionner tous les éléments du dossier.',
+    'Envoyer le fichier sélectionné vers la Corbeille.',
+    'Fermer le menu contextuel actuellement ouvert.',
+    'Ouvrir un fichier dans un logiciel.',
+    'Imprimer le document ouvert.',
+    'Enregistrer le document ouvert.'
+  ];
+  var shortcuts=['Ctrl + C','Ctrl + X','Ctrl + V','F2','Ctrl + Maj + N','Ctrl + A','Suppr','Échap','Ctrl + O','Ctrl + P','Ctrl + S'];
+  var order=[5,2,7,0,6,3,1,4,9,10,8];
+  var colors=['#38bdf8','#a78bfa','#fbbf24','#34d399','#2dd4bf','#a3e635','#60a5fa','#c084fc','#6ee7b7','#fcd34d','#818cf8'];
+  var root=document.getElementById('m2-app');
+  var board, leftButtons=[], rightButtons=[], leftBadges=[], rightBadges=[], links={}, selectedLeft=null, selectedRight=null, checked=false;
+
+  function render(){
+    root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 4 • Association numérotée</div>'+
+      '<div class="m2-title">Relie les actions aux raccourcis clavier</div>'+
+      '<p class="m2-sub">Dans l’Explorateur Windows et les logiciels, clique sur une action à gauche puis sur son raccourci à droite. Le même numéro et la même couleur identifient chaque paire. Associe les 11 paires avant de vérifier.</p></div>'+
+      '<a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
+      '<section class="m2-panel"><div class="m2-row" style="margin-bottom:1rem"><span class="m2-count" id="match-count">0 / 11 paires reliées</span><span class="m2-spread"></span>'+
+      '<button class="m2-btn" id="match-reset" type="button">↺ Recommencer</button><button class="m2-btn primary" id="match-check" type="button" disabled>Vérifier</button></div>'+
+      '<div class="m2-match-board" id="match-board">'+
+      '<div class="m2-match-column"><div class="m2-match-label">Action</div><div class="m2-match-list" id="match-left"></div></div>'+
+      '<div class="m2-match-column"><div class="m2-match-label">Raccourci clavier</div><div class="m2-match-list" id="match-right"></div></div></div>'+
+      '<div id="match-result" aria-live="polite"></div></section>';
+    board=root.querySelector('#match-board');
+    leftButtons=[];rightButtons=[];leftBadges=[];rightBadges=[];links={};selectedLeft=null;selectedRight=null;checked=false;
+    actions.forEach(function(text,index){
+      var b=document.createElement('button');
+      b.type='button';b.className='m2-match-item';
+      var badge=document.createElement('span'),label=document.createElement('span');
+      badge.className='m2-match-number';badge.hidden=true;
+      label.className='m2-match-text';label.textContent=text;
+      b.append(badge,label);leftBadges.push(badge);
+      b.setAttribute('aria-pressed','false');
+      b.onclick=function(){select('left',index)};
+      leftButtons.push(b);root.querySelector('#match-left').appendChild(b);
+    });
+    order.forEach(function(actionIndex){
+      var b=document.createElement('button');
+      b.type='button';b.className='m2-match-item m2-match-key';
+      var badge=document.createElement('span'),label=document.createElement('span');
+      badge.className='m2-match-number';badge.hidden=true;
+      label.className='m2-match-text';label.textContent=shortcuts[actionIndex];
+      b.append(badge,label);rightBadges[actionIndex]=badge;
+      b.setAttribute('aria-pressed','false');
+      b.onclick=function(){select('right',actionIndex)};
+      rightButtons[actionIndex]=b;root.querySelector('#match-right').appendChild(b);
+    });
+    root.querySelector('#match-reset').onclick=render;
+    root.querySelector('#match-check').onclick=verify;
+    draw();
+  }
+  function select(side,index){
+    if(side==='left'){
+      if(selectedLeft===index&&selectedRight===null){selectedLeft=null}
+      else{
+        delete links[index];
+        selectedLeft=index;
+        if(selectedRight!==null)connect();
+      }
+    }else{
+      if(selectedRight===index&&selectedLeft===null){selectedRight=null}
+      else{
+        Object.keys(links).forEach(function(key){if(links[key]===index)delete links[key]});
+        selectedRight=index;
+        if(selectedLeft!==null)connect();
+      }
+    }
+    checked=false;
+    showResult('');
+    draw();
+  }
+  function connect(){
+    links[selectedLeft]=selectedRight;
+    selectedLeft=null;selectedRight=null;
+  }
+  function draw(){
+    if(!board)return;
+    var linkedKeys=Object.keys(links);
+    var pairNumbers={};
+    linkedKeys.forEach(function(key,index){pairNumbers[key]=index+1});
+    leftButtons.forEach(function(b,index){
+      var number=pairNumbers[index],color=number?colors[(number-1)%colors.length]:'';
+      b.classList.toggle('selected',selectedLeft===index);
+      b.classList.toggle('correct',checked&&links[index]===index);
+      b.classList.toggle('paired',number!==undefined);
+      b.style.setProperty('--pair-color',color);
+      leftBadges[index].hidden=number===undefined;
+      leftBadges[index].textContent=number||'';
+      leftBadges[index].style.backgroundColor=color;
+      b.setAttribute('aria-pressed',String(selectedLeft===index));
+    });
+    rightButtons.forEach(function(b,index){
+      var linkedKey=linkedKeys.filter(function(key){return links[key]===index})[0];
+      var number=linkedKey===undefined?undefined:pairNumbers[linkedKey];
+      var color=number?colors[(number-1)%colors.length]:'';
+      b.classList.toggle('selected',selectedRight===index);
+      b.classList.toggle('correct',checked&&links[index]===index);
+      b.classList.toggle('paired',number!==undefined);
+      b.style.setProperty('--pair-color',color);
+      rightBadges[index].hidden=number===undefined;
+      rightBadges[index].textContent=number||'';
+      rightBadges[index].style.backgroundColor=color;
+      b.setAttribute('aria-pressed',String(selectedRight===index));
+    });
+    var count=Object.keys(links).length;
+    root.querySelector('#match-count').textContent=count+' / '+actions.length+' paires reliées';
+    root.querySelector('#match-check').disabled=count!==actions.length;
+  }
+  function showResult(html){
+    var el=root.querySelector('#match-result');
+    if(el)el.innerHTML=html;
+  }
+  function verify(){
+    checked=true;
+    var score=0;
+    Object.keys(links).forEach(function(key){if(Number(key)===links[key])score++});
+    draw();
+    if(score===actions.length){
+      showResult('<div class="m2-feedback ok"><b>✔ '+actions.length+' / '+actions.length+' !</b> Toutes les actions sont reliées au bon raccourci.</div>');
+    }else{
+      var incorrect=actions.map(function(action,index){
+        return links[index]===index?'': '<li>'+action+' → '+shortcuts[index]+'</li>';
+      }).filter(Boolean).join('');
+      showResult('<div class="m2-feedback"><b>'+score+' / '+actions.length+' bonnes réponses.</b> Les associations correctes sont en vert. Modifie les autres associations puis vérifie à nouveau.'+
+        (incorrect?'<ul class="m2-recap">'+incorrect+'</ul>':'')+'</div>');
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

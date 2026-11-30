@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 1 — Exercice : bureau et fenêtres</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+<main class="m2-wrap">
+  <div class="m2-gui-quiz-layout">
+    <section class="m2-panel m2-gui-preview" aria-label="Maquette du bureau Windows à observer">
+      <div class="m2-tag">Observe la maquette</div>
+      <div class="m2-gui-desktop" aria-hidden="true">
+        <div class="m2-gui-icons">
+          <div class="m2-gui-icon"><span>🗑️</span><small>Corbeille</small></div>
+          <div class="m2-gui-icon"><span>📁</span><small>Documents</small></div>
+          <div class="m2-gui-icon"><span>🌐</span><small>Navigateur</small></div>
+        </div>
+        <section class="m2-gui-window">
+          <div class="m2-gui-titlebar">
+            <div class="m2-gui-title">📁 Explorateur de fichiers</div>
+            <div class="m2-gui-controls"><span>−</span><span>□</span><span>×</span></div>
+          </div>
+          <div class="m2-gui-ribbon"><span>Fichier</span><span>Accueil</span><span>Affichage</span></div>
+          <div class="m2-gui-windowbody">
+            <div class="m2-gui-navigation">
+              <span>🏠 Accueil</span><span>🖥️ Ce PC</span><span>📁 Documents</span><span>⬇ Téléchargements</span>
+            </div>
+            <div class="m2-gui-workarea">
+              <div class="m2-gui-address">Ce PC › Documents</div>
+              <div class="m2-gui-files"><span>📄 devoir.docx</span><span>📊 notes.xlsx</span><span>🖼️ photo.jpg</span></div>
+            </div>
+          </div>
+          <div class="m2-gui-status">3 éléments</div>
+        </section>
+        <div class="m2-gui-taskbar">
+          <span class="m2-gui-start">▦</span>
+          <span class="m2-gui-search">⌕ <span>Rechercher</span></span>
+          <span class="m2-gui-app">📁</span><span class="m2-gui-spacer"></span>
+          <span class="m2-gui-tray">☁　◖　🔊　21:30</span>
+        </div>
+      </div>
+      <p class="m2-hint m2-gui-help">Repère les éléments du bureau, de l’Explorateur et les trois boutons en haut à droite.</p>
+    </section>
+    <div id="m2-app" class="m2-gui-quiz"></div>
+  </div>
+</main>
+<script src="../assets/m2.js"></script>
+<script>
+M2.quiz({
+  mount:'#m2-app', back:'index.html', pass:9,
+  title:'Bureau et fenêtres',
+  intro:'Activité 2 • 12 questions pour nommer les principales zones du bureau et de l’Explorateur Windows.',
+  questions:[
+    {q:'Comment s’appelle l’espace principal où se trouvent le fond d’écran, les icônes et les fenêtres ?',choices:['La barre des tâches','Le bureau','La zone de notification','Le ruban'],answer:1,why:'Le bureau est l’espace de travail principal affiché après l’ouverture de session.'},
+    {q:'Comment appelle-t-on les petites images qui permettent de lancer rapidement un fichier, un dossier ou une application ?',choices:['Les icônes et raccourcis','La barre d’état','Le volet de navigation','Les onglets'],answer:0,why:'Les icônes représentent des fichiers, dossiers ou applications. Un raccourci permet d’y accéder rapidement.'},
+    {q:'Quelle zone, généralement en bas de l’écran, permet de passer d’une application ouverte à une autre ?',choices:['La barre de titre','La zone de travail','La barre des tâches','Le menu Fichier'],answer:2,why:'La barre des tâches affiche les applications ouvertes et permet de basculer entre leurs fenêtres.'},
+    {q:'Quel bouton ouvre le menu donnant accès aux applications et aux paramètres ?',choices:['Rechercher','Démarrer','Réduire','Fermer'],answer:1,why:'Le bouton Démarrer ouvre le menu principal de Windows.'},
+    {q:'Où trouve-t-on généralement l’heure, le volume et l’état du réseau ?',choices:['Dans la zone de notification','Dans le volet de navigation','Dans la barre de titre','Dans la zone de travail'],answer:0,why:'La zone de notification, à droite de la barre des tâches, rassemble l’heure et plusieurs icônes système.'},
+    {q:'Comment s’appelle le bandeau supérieur d’une fenêtre qui affiche le nom de l’application ?',choices:['La barre d’état','Le ruban','La barre de titre','Le bureau'],answer:2,why:'La barre de titre affiche le nom de la fenêtre et contient aussi les commandes de fenêtre.'},
+    {q:'Dans l’Explorateur, quelle zone permet de naviguer entre Accueil, Ce PC et les dossiers ?',choices:['Le volet de navigation','La barre des tâches','La zone de notification','La barre d’état'],answer:0,why:'Le volet de navigation permet d’accéder aux emplacements et dossiers.'},
+    {q:'Dans quelle partie de l’Explorateur voit-on les fichiers et dossiers de l’emplacement ouvert ?',choices:['La barre de titre','La zone de travail','Le bouton Démarrer','La barre d’état'],answer:1,why:'La zone de travail affiche le contenu du dossier ou de l’emplacement sélectionné.'},
+    {q:'Quel élément de la fenêtre regroupe des onglets comme Fichier, Accueil et Affichage ?',choices:['Le ruban et ses onglets','Le bureau','La barre d’état','La zone de notification'],answer:0,why:'Le ruban regroupe les commandes de l’application sous différents onglets.'},
+    {q:'Quel bouton masque la fenêtre sans fermer l’application ?',choices:['× Fermer','□ Agrandir','− Réduire','Démarrer'],answer:2,why:'Réduire masque la fenêtre. L’application reste ouverte et peut être restaurée depuis la barre des tâches.'},
+    {q:'Quel bouton fait occuper presque tout l’écran à une fenêtre ?',choices:['− Réduire','× Fermer','□ Agrandir','Rechercher'],answer:2,why:'Agrandir affiche la fenêtre sur presque tout l’écran. Le bouton permet ensuite de restaurer sa taille précédente.'},
+    {q:'Quel bouton ferme la fenêtre ?',choices:['− Réduire','× Fermer','□ Agrandir','Accueil'],answer:1,why:'Fermer (×) ferme la fenêtre. Selon l’application, cela peut aussi quitter le programme.'}
+  ]
+});
+</script>
+</body>
+</html>

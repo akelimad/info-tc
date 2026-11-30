@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Défi INFO — Mon premier système informatique</title>
+<style>
+:root{--bg:#081220;--surface:#14243a;--surface2:#1c3450;--border:#375672;--text:#f4f9ff;--muted:#c1d4e5;--cyan:#84e0ee;--gold:#ffd38b;--good:#91e6bb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 18% 5%,#153956,transparent 43%),var(--bg);color:var(--text);font:16px/1.55 system-ui,"Segoe UI",Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{cursor:default;opacity:.7}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 17px 40px}.header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}.logo{display:flex;align-items:center;gap:12px}.emblem{display:grid;place-items:center;background:#1b4b65;border:1px solid #76d2eb;width:52px;height:52px;border-radius:14px;font-size:1.8rem}.eyebrow{color:var(--cyan);font-size:.82rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}h1{font-size:clamp(1.5rem,4vw,2.15rem);margin:1px 0;line-height:1.2}h2{font-size:clamp(1.45rem,3vw,1.9rem);margin:0 0 13px;line-height:1.24}h3{font-size:1.12rem;margin:0 0 10px}p{margin:9px 0}.muted{color:var(--muted)}.panel{background:linear-gradient(155deg,#172d45,#101d30);border:1px solid var(--border);border-radius:20px;box-shadow:0 15px 38px #0005;padding:clamp(20px,4vw,35px)}.tag{display:inline-block;border-radius:30px;background:#1d455a;border:1px solid #578ea4;padding:5px 12px;color:#d5f6ff;font-size:.88rem;font-weight:800;margin-bottom:12px}.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:25px;align-items:center}.features{display:grid;gap:9px}.feature{padding:12px 15px;border:1px solid var(--border);background:#10253a;border-radius:12px;font-weight:700}.feature small{display:block;font-weight:450;color:var(--muted)}.setup{margin-top:20px;padding:18px;background:#0d1f33;border:1px solid var(--border);border-radius:14px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;font-size:.92rem;font-weight:750;margin-bottom:5px}.field input{width:100%;background:#17314b;border:1px solid #577b94;color:white;padding:11px 12px;border-radius:10px}.field input::placeholder{color:#b7c9d7}.radio-set{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px}.radio-set label{border:1px solid #54758c;background:#1c3650;padding:9px 13px;border-radius:10px;cursor:pointer}.radio-set label:has(input:checked){border-color:var(--cyan);background:#24516a}.btn{border:0;border-radius:11px;padding:12px 20px;background:#398cb6;color:white;font-weight:800;min-height:48px}.btn:hover{background:#2478a5}.btn.secondary{background:#27455f;border:1px solid #5a829b}.btn.secondary:hover{background:#315b7c}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.rule{background:#133447;border-left:4px solid #7be2ea;padding:12px 15px;border-radius:0 10px 10px 0;margin:15px 0}.rule strong{color:#c5faff}details{margin-top:17px;border:1px solid var(--border);border-radius:12px;background:#10253a;padding:13px 15px}summary{cursor:pointer;font-weight:800;color:var(--cyan)}.small{font-size:.9rem}.progress-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.pill{display:inline-block;border-radius:20px;background:#1b465d;border:1px solid #5a91a8;padding:5px 12px;color:#e1f9ff;font-size:.9rem;font-weight:800}.progress-track{height:10px;background:#0c1d2f;border:1px solid #3a5d75;border-radius:10px;overflow:hidden;margin-bottom:22px}.progress-fill{height:100%;background:linear-gradient(90deg,#3794c7,#9ae9db);width:0;transition:width .18s}.turn{padding:14px 18px;border:1px solid #aa8450;border-radius:12px;background:#352e21;color:#ffe0a9;font-weight:750;margin:15px 0}.question{background:#0e2237;border:1px solid #4b6f8e;border-radius:15px;padding:clamp(18px,3.5vw,30px);font-weight:800;font-size:clamp(1.23rem,2.6vw,1.6rem);margin:17px 0 20px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.choice{min-height:76px;border-radius:13px;border:2px solid #567b99;background:#1b3853;color:white;padding:16px;text-align:left;font-weight:780;font-size:1.05rem}.choice:hover{border-color:var(--cyan);background:#275271}.choice:last-child:nth-child(odd){grid-column:1/-1}.step-caption{color:var(--muted);font-size:.94rem;margin-top:14px}.hand-off{text-align:center;max-width:650px;margin:0 auto}.handoff-icon{font-size:3rem}.summarycards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.card{background:#10263a;border:1px solid #4a718b;border-radius:14px;padding:16px}.card .score{font-weight:900;color:var(--cyan);font-size:1.38rem}.winner{background:linear-gradient(140deg,#50402a,#253a47);border:2px solid var(--gold);border-radius:17px;padding:23px;margin:17px 0}.winner h3,.winner strong{color:#ffda99}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #46617a;padding:10px 0}.row:last-child{border-bottom:0}.answer-line{padding:11px 0;border-bottom:1px solid #36536a}.answer-line:last-child{border-bottom:0}.ok{color:var(--good);font-weight:800}.no{color:#ffc0c5;font-weight:800}.result-explain{color:#c4d9e7;font-size:.91rem}.review{background:#10283a;border:1px solid #4e7188;border-radius:13px;padding:17px;margin:17px 0}.review ul{padding-left:21px}.foot{text-align:center;color:#bbccdb;font-size:.87rem;margin-top:20px}.hidden,[hidden]{display:none!important}
+@media(max-width:700px){.hero,.fields,.choices,.summarycards{grid-template-columns:1fr}.wrap{padding:12px 10px 30px}.panel{border-radius:14px}.choice:last-child:nth-child(odd){grid-column:auto}.header{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{body{background:#fff;color:#000}.wrap{max-width:none;padding:0}.header,#welcome,#interlude,#play,.actions,.foot{display:none!important}#results{display:block!important;border:0;box-shadow:none;background:white!important}.winner,.card,.review,details{background:white!important;color:black!important;border:1px solid #777}.winner h3,.winner strong,.card .score,.ok,.no{color:#000!important} .result-explain,.muted{color:#333!important}details:not([open])>*:not(summary){display:block!important}details{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script><div class="wrap">
+<header class="header"><div class="logo"><span class="emblem" aria-hidden="true">🖥️</span><div><div class="eyebrow">Informatique · Tronc commun · Module 1</div><h1>DÉFI INFO</h1><span class="muted small">Généralités sur les systèmes informatiques</span></div></div><span class="pill">16 questions par élève</span></header>
+<main>
+<section id="welcome" class="panel">
+  <div class="hero"><div><span class="tag">🎯 TP devant les ordinateurs</span><h2>Qui sera le champion du poste ?</h2><p>Joue à ton tour. Réponds à 16 petites questions sur le premier chapitre.</p><p class="muted">Les points et les bonnes réponses sont révélés seulement quand <strong>tout le groupe</strong> a terminé.</p></div><div class="features"><div class="feature">🔎 Donnée ou information ? <small>Comprendre le sens d'un nombre ou d'un mot.</small></div><div class="feature">🖼️ Les formes de l'information <small>Texte, nombre, image, son et vidéo.</small></div><div class="feature">⚙️ Le traitement <small>Manuel, automatique et radar.</small></div><div class="feature">🧩 Le système informatique <small>Matériel et logiciel.</small></div></div></div>
+  <div class="setup"><h3>Prépare ton groupe</h3><div class="field"><label for="station">Nom ou numéro du poste</label><input id="station" maxlength="35" placeholder="Ex. : Poste 07" autocomplete="off"></div>
+  <p class="small muted" id="modeLabel">Combien d'élèves travaillent sur ce PC ?</p><div class="radio-set" role="group" aria-labelledby="modeLabel"><label><input type="radio" name="members" value="1"> 1 élève</label><label><input type="radio" name="members" value="2"> 2 élèves</label><label><input type="radio" name="members" value="3" checked> 3 élèves</label></div>
+  <div class="fields"><div class="field"><label for="p1">Prénom de l'élève 1</label><input id="p1" maxlength="30" placeholder="Élève 1" autocomplete="off"></div><div class="field" id="p2wrap"><label for="p2">Prénom de l'élève 2</label><input id="p2" maxlength="30" placeholder="Élève 2" autocomplete="off"></div><div class="field" id="p3wrap"><label for="p3">Prénom de l'élève 3</label><input id="p3" maxlength="30" placeholder="Élève 3" autocomplete="off"></div></div>
+  <div class="rule"><strong>Règle :</strong> un élève répond à ses 16 questions, puis passe la souris au suivant. Pas d'indice, pas de son, pas de score pendant les tours. À la fin, on découvre le gagnant du poste !</div><button id="start" type="button" class="btn">Commencer le défi →</button></div>
+  <details><summary>Guide de l'enseignant</summary><p>Objectif : réinvestir les notions du chapitre sans enseigner HTML, JS, le tableur ou un autre module. Durée indicative : 25 à 35 minutes en groupes de 1 à 3 élèves par PC.</p><p>Chaque élève reçoit 16 questions : 4 sur donnée/information, 5 sur les cinq formes, 4 sur le traitement et 3 sur le système informatique. Les questions sont mélangées et différentes autant que possible au sein du même poste.</p><p>Conseil : laissez les élèves répondre seuls pendant leur tour. Après tous les tours, projetez le bilan et discutez deux erreurs fréquentes. Le gagnant est celui qui a le plus de bonnes réponses ; les ex æquo sont conservés.</p></details>
+</section>
+<section id="interlude" class="panel hidden" aria-live="polite"><div class="hand-off"><div class="handoff-icon" aria-hidden="true">🖱️</div><span class="tag" id="roundLabel">Tour 1</span><h2 id="handoffTitle">À ton tour !</h2><p class="muted" id="handoffText"></p><div class="rule">Réponds sans demander la réponse aux autres. Les résultats restent secrets jusqu'à la fin du groupe.</div><div class="actions" style="justify-content:center"><button id="ready" type="button" class="btn">Je suis prêt(e) →</button></div></div></section>
+<section id="play" class="panel hidden"><div class="progress-top"><span class="pill" id="stationLabel">Poste</span><span class="pill" id="counter">Question 1 / 16</span></div><div class="progress-track" aria-label="Progression du tour"><div class="progress-fill" id="progress"></div></div><span class="eyebrow" id="theme">Donnée et information</span><h2 id="activePlayer">Tour de l'élève</h2><div class="turn">Lis la question. Clique sur une seule réponse. Tu ne peux pas revenir en arrière.</div><div class="question" id="question">Question</div><div class="choices" id="choices"></div><p class="step-caption">Réponse enregistrée sans correction immédiate. Résultat à la fin du groupe.</p></section>
+<section id="results" class="panel hidden"><span class="tag">🏁 Tous les tours sont terminés</span><h2>Résultats du poste</h2><p id="resultStation" class="muted"></p><div class="winner"><h3 id="winnerTitle">🏆 Champion du poste</h3><div id="winnerNames" style="font-size:1.65rem;font-weight:900"></div><p id="winnerScore"></p></div><h3>Scores des élèves</h3><div id="scoreboard" class="card"></div><div class="summarycards" id="topics"></div><details id="corrections"><summary>Voir les réponses et les explications — après le jeu</summary><div id="correctionBody"></div></details><div class="review"><h3>À retenir dans le cahier</h3><p><strong>Donnée :</strong> un élément brut, sans contexte précis. <strong>Information :</strong> une donnée qui a un sens grâce au contexte.</p><p><strong>Formes :</strong> texte, nombre, image / symbole, son et vidéo.</p><p><strong>Traitement :</strong> opérations sur des données pour obtenir un résultat. Il peut être manuel ou automatique.</p><p><strong>Schéma :</strong> données d'entrée → traitement → résultat.</p><p><strong>Informatique :</strong> science du traitement automatique de l'information. <strong>Système informatique :</strong> matériel et logiciel.</p></div><div class="review"><h3>Dernière question (à l'oral)</h3><p>Devant ton PC, montre un matériel et nomme le logiciel utilisé pour jouer.</p></div><div class="actions"><button class="btn secondary" type="button" id="print">🖨️ Imprimer le bilan</button><button class="btn" type="button" id="restart">Nouveau groupe ↻</button></div></section>
+</main><footer class="foot">Fichier autonome · fonctionne hors connexion · aucun son · aucun score avant la fin du groupe</footer>
+</div>
+<script>
+'use strict';
+const PER_PLAYER=16;
+const $=id=>document.getElementById(id);
+// Textes volontairement courts, avec des situations proches du quotidien.
+const BANK={
+  dataRaw:[
+    '« 60 » écrit seul','« 15 » sans autre détail','« 24 » sur une feuille vide','« 100 » sans précision','« Ali » écrit seul',
+    '« Rabat » sans autre détail','« 8 » sans indication','« 20 » écrit seul','« 45 » sans précision','« Salma » écrit seul'
+  ],
+  dataInfo:[
+    'Vitesse autorisée : 60 km/h','Note de Sara : 15/20','Température : 24 °C','Prix du livre : 100 DH','Nom de l’élève : Ali',
+    'Ville de naissance : Rabat','Nombre d’absents : 8','Âge de Sami : 20 ans','Durée du film : 45 min','Prénom de l’élève : Salma'
+  ],
+  forms:{
+    texte:['Un message écrit : « Bonjour »','Une phrase sur le tableau','Un paragraphe dans un livre','Un SMS écrit par un ami'],
+    nombre:['Le nombre d’élèves : 30','Le prix affiché : 5 DH','Une note : 14/20','Le score affiché : 2'],
+    image:['La photo d’un chat','Le logo du lycée','Un panneau avec un symbole','Un dessin sur une affiche'],
+    son:['La sonnerie que tu entends','La voix d’un ami','Un message vocal écouté','Une alarme qui retentit'],
+    video:['Un film que tu regardes','Une vidéo de football','Un dessin animé en mouvement','Une vidéo de cours']
+  },
+  manual:[
+    'Tu calcules 5 + 3 sur papier','Le professeur compte les copies','Tu ranges des noms à la main','Un agent note une vitesse sur papier',
+    'Tu corriges une phrase au stylo','Tu tries des cartes toi-même','Une personne compte des billets','Tu compares deux notes dans ton cahier'
+  ],
+  automatic:[
+    'Une calculatrice affiche 5 + 3','Un radar calcule la vitesse','Le PC trie une liste de noms','Une machine compte des billets',
+    'Un logiciel calcule une moyenne','Une porte s’ouvre avec un capteur','Le PC met un texte en majuscules','Le téléphone affiche un résultat calculé'
+  ],
+  radar:[
+    {text:'Le radar reçoit « 75 km/h ». C’est…',ans:'entree'},
+    {text:'Le radar connaît la limite « 60 km/h ». C’est…',ans:'entree'},
+    {text:'Le radar reçoit la vitesse d’une voiture. C’est…',ans:'entree'},
+    {text:'Le radar compare 75 et 60. C’est…',ans:'traitement'},
+    {text:'Le radar calcule 75 − 60. C’est…',ans:'traitement'},
+    {text:'Le radar vérifie si 75 > 60. C’est…',ans:'traitement'},
+    {text:'Le radar affiche « +15 km/h ». C’est…',ans:'resultat'},
+    {text:'Le radar affiche « Trop vite ». C’est…',ans:'resultat'},
+    {text:'Le radar donne son résultat. C’est…',ans:'resultat'}
+  ],
+  hardware:[
+    'Le clavier','L’écran','La souris','Le processeur','Le disque dur',
+    'L’imprimante','La mémoire RAM','La webcam','Le scanner','Une clé USB'
+  ],
+  software:[
+    'Le navigateur Firefox','Le système Windows','Un logiciel de dessin','Un jeu installé','Un programme de calcul',
+    'Le navigateur Chrome','Un logiciel de musique','Le système Linux','Un programme de traitement de texte','Une application de photos'
+  ],
+  system:[
+    'Un système informatique a besoin de…','Sur un PC, le matériel fonctionne avec…','Pour traiter des données, le PC utilise…',
+    'Écran + clavier + programmes : cela forme…','Le matériel et les logiciels forment…','Pour faire fonctionner un PC, il faut…'
+  ]
+};
+const OPTIONS={
+  data:[['donnee','📦 Donnée'],['info','💡 Information']],
+  forms:[['texte','📝 Texte'],['nombre','🔢 Nombre'],['image','🖼️ Image / symbole'],['son','🔊 Son'],['video','🎬 Vidéo']],
+  method:[['manuel','👤 Manuel'],['auto','🖥️ Automatique']],
+  radar:[['entree','📥 Donnée d’entrée'],['traitement','⚙️ Traitement'],['resultat','📤 Résultat']],
+  system:[['hardware','🖥️ Matériel'],['software','💿 Logiciel']],
+  systemWhole:[['tout','Matériel + logiciel'],['seul','Matériel seulement'],['internet','Internet seulement']]
+};
+const LABELS={donnee:'Donnée',info:'Information',texte:'Texte',nombre:'Nombre',image:'Image / symbole',son:'Son',video:'Vidéo',manuel:'Manuel',auto:'Automatique',entree:'Donnée d’entrée',traitement:'Traitement',resultat:'Résultat',hardware:'Matériel',software:'Logiciel',tout:'Matériel + logiciel'};
+const THEMES=['Donnée ou information ?','Les formes de l’information','Le traitement de l’information','Le système informatique'];
+const EXPLAIN={data:'Une information a un sens grâce au contexte.',forms:'On cherche la forme du message.',method:'Manuel : la personne travaille. Automatique : la machine exécute les opérations.',radar:'Entrée → traitement → résultat.',system:'Le matériel se touche. Le logiciel est un programme.',systemWhole:'Un système informatique utilise du matériel et des logiciels.'};
+let state=null,lock=false;
+function shuffled(values){const a=values.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function take(pool,n,used){let fresh=shuffled(pool.filter(x=>!used.has(typeof x==='string'?x:x.text)));let chosen=fresh.slice(0,n);if(chosen.length<n){let rest=shuffled(pool.filter(x=>!chosen.includes(x)));chosen.push(...rest.slice(0,n-chosen.length))}chosen.forEach(x=>used.add(typeof x==='string'?x:x.text));return chosen}
+const q=(theme,kind,text,ans)=>({theme,kind,text,ans,options:OPTIONS[kind]});
+function makeRound(used){
+  let tasks=[];
+  take(BANK.dataRaw,2,used).forEach(x=>tasks.push(q(0,'data',x,'donnee')));
+  take(BANK.dataInfo,2,used).forEach(x=>tasks.push(q(0,'data',x,'info')));
+  Object.entries(BANK.forms).forEach(([answer,pool])=>take(pool,1,used).forEach(x=>tasks.push(q(1,'forms',x,answer))));
+  take(BANK.manual,1,used).forEach(x=>tasks.push(q(2,'method',x,'manuel')));
+  take(BANK.automatic,1,used).forEach(x=>tasks.push(q(2,'method',x,'auto')));
+  take(BANK.radar,2,used).forEach(x=>tasks.push(q(2,'radar',x.text,x.ans)));
+  take(BANK.hardware,1,used).forEach(x=>tasks.push(q(3,'system',x,'hardware')));
+  take(BANK.software,1,used).forEach(x=>tasks.push(q(3,'system',x,'software')));
+  take(BANK.system,1,used).forEach(x=>tasks.push(q(3,'systemWhole',x,'tout')));
+  // Questions groupées par thème pour aider les débutants, mélangées à l'intérieur de chaque thème.
+  return [0,1,2,3].flatMap(t=>shuffled(tasks.filter(x=>x.theme===t)));
+}
+function setScreen(id){['welcome','interlude','play','results'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function updateMode(){let n=+document.querySelector('input[name="members"]:checked').value;$('p2wrap').hidden=n<2;$('p3wrap').hidden=n<3}
+document.querySelectorAll('input[name="members"]').forEach(el=>el.addEventListener('change',updateMode));updateMode();
+function begin(){const n=+document.querySelector('input[name="members"]:checked').value;let used=new Set();state={station:$('station').value.trim().slice(0,35)||'Poste informatique',players:Array.from({length:n},(_,i)=>({name:$('p'+(i+1)).value.trim().slice(0,30)||'Élève '+(i+1),round:makeRound(used),answers:[]})),player:0,index:0};showHandoff()}
+function showHandoff(){const p=state.players[state.player];$('roundLabel').textContent='Tour '+(state.player+1)+' / '+state.players.length;$('handoffTitle').textContent='À toi, '+p.name+' !';$('handoffText').textContent='Prends la souris. Tu as '+PER_PLAYER+' questions simples. Bonne chance !';setScreen('interlude')}
+function showQuestion(){lock=false;const p=state.players[state.player],item=p.round[state.index];$('stationLabel').textContent='🖥️ '+state.station;$('counter').textContent='Question '+(state.index+1)+' / '+PER_PLAYER;$('progress').style.width=((state.index)/PER_PLAYER*100)+'%';$('theme').textContent='Mission '+(item.theme+1)+' · '+THEMES[item.theme];$('activePlayer').textContent='À la souris : '+p.name;$('question').textContent=item.text;const area=$('choices');area.replaceChildren();for(const [id,label] of item.options){let button=document.createElement('button');button.type='button';button.className='choice';button.textContent=label;button.addEventListener('click',()=>answer(id));area.appendChild(button)}setScreen('play')}
+function answer(chosen){if(lock)return;lock=true;const p=state.players[state.player],item=p.round[state.index];p.answers.push({item,chosen,correct:chosen===item.ans});state.index++;if(state.index<PER_PLAYER){showQuestion();return}state.player++;state.index=0;if(state.player<state.players.length)showHandoff();else showResults()}
+function elt(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e}
+function showResults(){let scores=state.players.map(p=>({...p,score:p.answers.filter(a=>a.correct).length}));let highest=Math.max(...scores.map(p=>p.score));let winners=scores.filter(p=>p.score===highest);$('resultStation').textContent=state.station+' · '+state.players.length+' élève(s) · '+PER_PLAYER+' questions par élève';$('winnerTitle').textContent=winners.length>1?'🏆 Champions ex æquo du poste':'🏆 Champion du poste';$('winnerNames').textContent=winners.map(p=>p.name).join(' et ');$('winnerScore').textContent=highest+' / '+PER_PLAYER+' bonnes réponses';const board=$('scoreboard');board.replaceChildren();scores.sort((a,b)=>b.score-a.score).forEach((p,i)=>{let row=elt('div','row');let name=elt('strong','',(p.score===highest?'🏅 ':'')+p.name);let points=elt('strong','score',p.score+' / '+PER_PLAYER);row.append(name,points);board.appendChild(row)});
+  const topics=$('topics');topics.replaceChildren();for(let theme=0;theme<4;theme++){const total=state.players.flatMap(p=>p.answers).filter(a=>a.item.theme===theme);const correct=total.filter(a=>a.correct).length;const card=elt('div','card');card.append(elt('div','small muted',THEMES[theme]),elt('div','score',correct+' / '+total.length+' réponses justes'));topics.appendChild(card)}
+  const review=$('correctionBody');review.replaceChildren();state.players.forEach(p=>{let correct=p.answers.filter(a=>a.correct).length;let sec=document.createElement('details');let heading=document.createElement('summary');heading.textContent=p.name+' — '+correct+' / '+PER_PLAYER+' (voir les questions)';sec.appendChild(heading);p.answers.forEach((a,i)=>{let div=elt('div','answer-line');div.append(elt('strong','',String(i+1)+'. '+a.item.text),elt('div',a.correct?'ok':'no',a.correct?'✓ Réponse juste':'✗ Ta réponse : '+(LABELS[a.chosen]||a.chosen)),elt('div','', 'Bonne réponse : '+LABELS[a.item.ans]),elt('div','result-explain',EXPLAIN[a.item.kind]));sec.appendChild(div)});review.appendChild(sec)});$('corrections').open=false;setScreen('results')}
+$('start').addEventListener('click',begin);$('ready').addEventListener('click',showQuestion);$('restart').addEventListener('click',()=>{state=null;setScreen('welcome')});$('print').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>

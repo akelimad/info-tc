@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenge Connectique & Ports Réels - TP Informatique</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-panel: #0d1627;
+      --bg-card: #131f38;
+      --border-color: #203354;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #06b6d4;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    body {
+      background: radial-gradient(circle at 50% 10%, #0d1b33 0%, #060b14 100%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR COMPACTE */
+    .top-bar {
+      height: 56px;
+      background: rgba(13, 22, 39, 0.96);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      flex-shrink: 0;
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      font-size: 1.6rem;
+      filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.6));
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-test {
+      background: linear-gradient(135deg, #059669 0%, #0284c7 100%);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.4rem;
+      border-radius: 0.75rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 20px rgba(5, 150, 105, 0.4);
+      transition: all 0.2s;
+    }
+
+    .btn-test:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.7);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: #cbd5e1;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: #475569;
+    }
+
+    .status-counter {
+      background: #091224;
+      border: 1px solid var(--border-color);
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ZONE PRINCIPALE A 3 COLONNES */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 280px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* SVG OVERLAY : AU-DESSUS DES COLONNES POUR VISIBILITE PARFAITE */
+    #cables-svg {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 50; /* Superposé sur les cartes ! */
+    }
+
+    #cables-svg .clickable-wire {
+      pointer-events: stroke;
+      cursor: pointer;
+      transition: stroke-width 0.15s, filter 0.15s;
+    }
+
+    #cables-svg .clickable-wire:hover {
+      stroke-width: 9;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9)) !important;
+    }
+
+    #explosion-canvas {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    /* COLONNE GAUCHE : CABLES & PERIPHERIQUES */
+    .cables-column {
+      background: rgba(13, 22, 39, 0.85);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0.55rem 0.65rem;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .col-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.15rem;
+      padding: 0 0.25rem;
+    }
+
+    .cable-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 0.45rem 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cable-card:hover {
+      border-color: #38bdf8;
+      background: #182849;
+      transform: translateX(2px);
+    }
+
+    .cable-card.active-selected {
+      border-color: #38bdf8 !important;
+      background: rgba(56, 189, 248, 0.18) !important;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+    }
+
+    .cable-card.is-connected {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .cable-thumb-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 0.5rem;
+      background: #091224;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .cable-thumb-wrap img {
+      max-width: 38px;
+      max-height: 38px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+    }
+
+    .cable-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cable-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cable-dev {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .cable-status-tag {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    .cable-card.is-connected .cable-status-tag {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    /* BROCHE D'ANCRAGE DU CABLE SUR LA CARTE GAUCHE */
+    .cable-pin-anchor {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #334155;
+      border: 2px solid #0f172a;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px #475569;
+      transition: all 0.2s;
+    }
+
+    .cable-card:hover .cable-pin-anchor,
+    .cable-card.active-selected .cable-pin-anchor {
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    .cable-card.is-connected .cable-pin-anchor {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    /* COLONNE CENTRALE : GALERIE DES PORTS REELS */
+    .center-ports-column {
+      background: rgba(8, 14, 26, 0.9);
+      display: flex;
+      flex-direction: column;
+      padding: 0.55rem 0.85rem;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .center-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+    }
+
+    .center-banner {
+      background: #091224;
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ports-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+      flex: 1;
+    }
+
+    /* CARTE D'UN PORT REEL AU CENTRE */
+    .port-card {
+      background: #0f1a30;
+      border: 1.5px solid #223554;
+      border-radius: 0.85rem;
+      padding: 0.5rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .port-card:hover {
+      border-color: #38bdf8;
+      background: #152445;
+      transform: translateY(-2px);
+    }
+
+    .port-card.ready-target {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+      animation: pulseTarget 1.2s infinite alternate;
+    }
+
+    @keyframes pulseTarget {
+      from { border-color: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.4); }
+      to { border-color: #06b6d4; box-shadow: 0 0 18px rgba(6, 182, 212, 0.8); }
+    }
+
+    .port-card.is-occupied {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .port-card.exploding-target {
+      border-color: #ef4444 !important;
+      background: rgba(239, 68, 68, 0.4) !important;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.95) !important;
+      animation: shakeCard 0.4s infinite;
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 4px); }
+      75% { transform: translate(4px, -4px); }
+    }
+
+    /* PRISE D'ANCRAGE RECEPTACLE (BORD GAUCHE DE LA CARTE PORT) */
+    .port-pin-anchor {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #334155;
+      border: 2px solid #0f172a;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px #475569;
+      transition: all 0.2s;
+    }
+
+    .port-card:hover .port-pin-anchor,
+    .port-card.ready-target .port-pin-anchor {
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    .port-card.is-occupied .port-pin-anchor {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    /* CADRE PHOTO DU PORT REEL */
+    .port-photo-frame {
+      width: 72px;
+      height: 64px;
+      background: #020612;
+      border: 1.5px solid #2d4168;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+      position: relative;
+    }
+
+    .port-photo-frame img {
+      max-width: 96%;
+      max-height: 96%;
+      object-fit: contain;
+      filter: contrast(1.15) brightness(1.05);
+    }
+
+    .port-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .port-name-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .port-sub-spec {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .port-connect-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .port-card.is-occupied .port-connect-badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    .btn-unplug-port {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #f87171;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.6rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      margin-left: 0.3rem;
+    }
+
+    .btn-unplug-port:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .port-card.is-occupied .btn-unplug-port {
+      display: inline-block;
+    }
+
+    /* COLONNE DROITE : CONSOLE DE TEST */
+    .pc-column {
+      background: rgba(13, 22, 39, 0.85);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.55rem 0.65rem;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .pc-card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .fan-display {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #091224;
+      padding: 0.45rem;
+      border-radius: 0.5rem;
+      border: 1px solid #1e293b;
+    }
+
+    .fan-wheel {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #080f1e 40%, #1e293b 70%, #334155 100%);
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fan-spinning {
+      animation: spinFan 0.12s linear infinite;
+    }
+
+    @keyframes spinFan {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .screen-preview-box {
+      width: 100%;
+      height: 105px;
+      background: #000;
+      border: 2px solid #334155;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen-preview-box img {
+      max-width: 90%;
+      max-height: 90%;
+      object-fit: contain;
+    }
+
+    .screen-boot-badge {
+      position: absolute;
+      top: 14px; left: 50%; transform: translateX(-50%);
+      width: 78px; height: 48px;
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      border-radius: 3px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.9);
+    }
+
+    .screen-is-on .screen-boot-badge {
+      display: flex;
+    }
+
+    .pc-diag-log {
+      background: #080f1d;
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.5rem;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: #94a3b8;
+      min-height: 75px;
+    }
+
+    .pc-diag-log strong { color: #f8fafc; }
+
+    /* MODAL DE RESULTAT / EXPLOSION */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      max-width: 520px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.85);
+      animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-icon {
+      font-size: 3.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      text-align: left;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .modal-btn {
+      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 100%);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.6rem;
+      border-radius: 0.75rem;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-btn:hover {
+      transform: scale(1.03);
+    }
+
+    .modal-btn.btn-retry {
+      background: linear-gradient(135deg, #ea580c 0%, #ef4444 100%);
+    }
+
+    /* SCREEN SHAKE */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-15px, 12px) rotate(-1.5deg); }
+      30% { transform: translate(14px, -14px) rotate(1.2deg); }
+      45% { transform: translate(-12px, -10px) rotate(-1deg); }
+      60% { transform: translate(12px, 12px) rotate(0.8deg); }
+      75% { transform: translate(-8px, 6px) rotate(-0.5deg); }
+      90% { transform: translate(6px, -4px) rotate(0deg); }
+    }
+
+    .screen-exploding {
+      animation: screenShake 0.7s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+  </style>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-title">CHALLENGE CONNECTIQUE & PORTS RÉELS</div>
+        <div class="brand-sub">Méthode Découverte • Câblage Libre ➔ Test d'Allumage ou Explosion 💥</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="status-counter">
+        <span>🔌</span> <span id="cable-count-display">0 / 8 câbles reliés</span>
+      </div>
+
+      <button class="btn-secondary" onclick="simApp.disconnectAll()" title="Retirer tous les câbles">
+        🔄 Débrancher tout
+      </button>
+
+      <button class="btn-secondary" onclick="simApp.openHelpModal()" title="Guide des connecteurs">
+        📋 Fiche Mémo
+      </button>
+
+      <button class="btn-test" onclick="simApp.runMasterTest()" id="btn-master-test">
+        <span>⚡ LANCER LE TEST (ALLUMER LE PC)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE 3 COLONNES -->
+  <main class="workspace" id="workspace-container">
+
+    <!-- OVERLAY SVG POUR LES CABLES (Z-INDEX 50 : AU-DESSUS DES CARTES) -->
+    <svg id="cables-svg">
+      <defs>
+        <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- Câble élastique en cours de tracé -->
+      <path id="live-wire" d="" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="6,6" opacity="0" />
+      <!-- Câbles fixés -->
+      <g id="wires-holder"></g>
+    </svg>
+
+    <!-- CANVAS POUR EXPLOSION PARTICULES -->
+    <canvas id="explosion-canvas"></canvas>
+
+    <!-- COLONNE GAUCHE : CABLES & PERIPHERIQUES REELS -->
+    <aside class="cables-column">
+      <div class="col-title">
+        <span>1. Câbles & Périphériques</span>
+        <span style="font-size: 0.65rem; color: #64748b;">Source</span>
+      </div>
+
+      <!-- 1. ALIMENTATION 220V -->
+      <div class="cable-card" id="card-src-pwr" data-cable-id="pwr" data-label="Câble Secteur 220V" data-type="pwr">
+        <div class="cable-thumb-wrap">
+          <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+            <rect x="4" y="4" width="40" height="40" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="24" cy="24" r="14" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="19" cy="24" r="2.5" fill="#1e293b"/>
+            <circle cx="29" cy="24" r="2.5" fill="#1e293b"/>
+          </svg>
+        </div>
+        <div class="cable-info">
+          <div class="cable-name">Câble Secteur 220V</div>
+          <div class="cable-dev">Prise murale électrique</div>
+          <span class="cable-status-tag" id="tag-src-pwr">En attente</span>
+        </div>
+        <div class="cable-pin-anchor" id="anchor-src-pwr" title="Point de connexion"></div>
+      </div>
+
+      <!-- 2. ECRAN HDMI -->
+      <div class="cable-card" id="card-src-hdmi" data-cable-id="hdmi" data-label="Câble Écran HDMI" data-type="hdmi">
+        <div class="cable-thumb-wrap">
+          <img src="images_quiz/ecran.png" alt="Écran PC" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><rect width='36' height='28' rx='2' fill='%23334155'/></svg>'">
+        </div>
+        <div class="cable-info">
+          <div class="cable-name">Câble Écran HDMI</div>
+          <div class="cable-dev">Signal vidéo numérique HD</div>
+          <span class="cable-status-tag" id="tag-src-hdmi">En attente</span>
+        </div>
+        <div class="cable-pin-anchor" id="anchor-src-hdmi" title="Point de connexion"></div>
+      </div>
+
+      <!-- 3. ECRAN VGA -->
+      <div class="cable-card" id="card-src-vga" data-cable-id="vga" data-label="Câble Écran VGA" data-type="vga">
+        <div class="cable-thumb-wrap">
+          <img src="images_quiz/ecran.png" alt="Écran PC" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><rect width='36' height='28' rx='2' fill='%23334155'/></svg>'">
+        </div>
+        <div class="cable-info">
+          <div class="cable-name">Câble Écran VGA</div>
+          <div class="cable-dev">Signal vidéo analogique bleu</div>
+          <span class="cable-status-tag" id="tag-src-vga">En attente</span>
+        </div>
+        <div class="cable-pin-anchor" id="anchor-src-vga" title="Point de connexion"></div>
+      </div>
+
+      <!-- 4. CLAVIER USB -->
+      <div class="cable-card" id="card-src-kb" data-cable-id="kb" data-label="Câble Clavier USB" data-type="usb_kb">
+        <div class="cable-thumb-wrap">
+          <img src="images_quiz/clavier.png" alt="Clavier" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='24'><rect width='36' height='24' rx='2' fill='%23334155'/></svg>'">
+        </div>
+        <div class="cable-info">
+          <div class="cable-name">Câble Clavier USB</div>
+          <div class="cable-dev">Fiche USB universelle</div>
+          <span class="cable-status-tag" id="tag-src-kb">En attente</span>
+        </div>
+        <div class="cable-pin-anchor" id="anchor-src-kb" title="Point de connexion"></div>
+      </div>
+
+      <!-- 5. SOURIS USB -->
+      <div class="cable-card" id="card-src-mouse" data-cable-id="mouse" data-label="Câble Souris USB" data-type="usb_mouse">
+        <div class="cable-thumb-wrap">
+          <img src="images_quiz/souris.png" alt="Souris" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='36'><rect width='28' height='36' rx='12' fill='%23334155'/></svg>'">
+        </div>
+        <div class="cable-info">
+          <div class="cable-name">Câble Souris USB</div>
+          <div class="cable-dev">Fiche USB universelle</div>
+          <span class="cable-status-tag" id="tag-src-mouse">En attente</span>
+        </div>
+        <div class="cable-pin-anchor" id="anchor-src-mouse" title="Point de connexion"></div>
+      </div>
+
+      <!-- 6. BOX RJ45 -->
+      <div class="cable-card" id="card-src-rj45" data-cable-id="rj45" data-label="Câble Réseau RJ45" data-type="rj45">
+        <div class="cable-thumb-wrap">
+          <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+            <rect x="6" y="20" width="36" height="16" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+            <line x1="14" y1="20" x2="14" y2="8" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <line x1="34" y1="20" x2="34" y2="8" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="14" cy="28" r="2" fill="#10b981"/>
+            <circle cx="24" cy="28" r="2" fill="#06b6d4"/>
+          </svg>
+        </div>
+        <div class="cable-info">
+          <div class="cable-name">Câble Réseau RJ45</div>
+          <div class="cable-dev">Box Internet / Réseau Ethernet</div>
+          <span class="cable-status-tag" id="tag-src-rj45">En attente</span>
+        </div>
+        <div class="cable-pin-anchor" id="anchor-src-rj45" title="Point de connexion"></div>
+      </div>
+
+      <!-- 7. CASQUE JACK VERT -->
+      <div class="cable-card" id="card-src-headset" data-cable-id="headset" data-label="Jack Casque Audio Vert" data-type="jack_green">
+        <div class="cable-thumb-wrap">
+          <img src="images_quiz/casque_audio.png" alt="Casque" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><circle cx='18' cy='18' r='14' fill='%23334155'/></svg>'">
+        </div>
+        <div class="cable-info">
+          <div class="cable-name">Jack Casque Audio</div>
+          <div class="cable-dev">Sortie audio stéréo (Verte)</div>
+          <span class="cable-status-tag" id="tag-src-headset">En attente</span>
+        </div>
+        <div class="cable-pin-anchor" id="anchor-src-headset" title="Point de connexion"></div>
+      </div>
+
+      <!-- 8. MICROPHONE JACK ROSE -->
+      <div class="cable-card" id="card-src-mic" data-cable-id="mic" data-label="Jack Microphone Rose" data-type="jack_pink">
+        <div class="cable-thumb-wrap">
+          <img src="images_quiz/microphone.png" alt="Micro" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='36'><rect width='28' height='36' rx='4' fill='%23334155'/></svg>'">
+        </div>
+        <div class="cable-info">
+          <div class="cable-name">Jack Microphone</div>
+          <div class="cable-dev">Entrée voix / son (Rose)</div>
+          <span class="cable-status-tag" id="tag-src-mic">En attente</span>
+        </div>
+        <div class="cable-pin-anchor" id="anchor-src-mic" title="Point de connexion"></div>
+      </div>
+    </aside>
+
+    <!-- COLONNE CENTRALE : GALERIE DES PORTS REELS (AU CENTRE !) -->
+    <section class="center-ports-column">
+      <div class="center-header">
+        <div class="col-title" style="margin: 0;">
+          <span>2. Galerie des Ports Réels (Dos du PC)</span>
+        </div>
+        <div class="center-banner">
+          <span>💡</span> <span>Cliquez sur un câble à gauche, puis cliquez sur le port de votre choix au centre !</span>
+        </div>
+      </div>
+
+      <!-- GRILLE DES PORTS REELS -->
+      <div class="ports-grid">
+
+        <!-- PORT 1 : PRISE ALIMENTATION IEC 220V -->
+        <div class="port-card" id="card-tgt-pwr" data-port-id="pwr" data-label="Prise Alimentation IEC 220V">
+          <div class="port-pin-anchor" id="anchor-tgt-pwr"></div>
+          <div class="port-photo-frame">
+            <img src="ports_reels/port_alim_220v_reel.png" alt="Prise IEC 220V">
+          </div>
+          <div class="port-details">
+            <div class="port-name-title">⚡ Prise Alimentation</div>
+            <div class="port-sub-spec">Connecteur secteur IEC (3 broches)</div>
+            <div class="port-connect-badge" id="badge-tgt-pwr">
+              <span>Libre</span>
+              <button class="btn-unplug-port" onclick="simApp.unplugTarget(event, 'tgt-pwr')">✕ Retirer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORT 2 : PORT HDMI -->
+        <div class="port-card" id="card-tgt-hdmi" data-port-id="hdmi" data-label="Port HDMI Numérique">
+          <div class="port-pin-anchor" id="anchor-tgt-hdmi"></div>
+          <div class="port-photo-frame">
+            <img src="ports_reels/port_hdmi_reel.png" alt="Port HDMI">
+          </div>
+          <div class="port-details">
+            <div class="port-name-title">⭐ Port HDMI</div>
+            <div class="port-sub-spec">Vidéo HD numérique biseauté</div>
+            <div class="port-connect-badge" id="badge-tgt-hdmi">
+              <span>Libre</span>
+              <button class="btn-unplug-port" onclick="simApp.unplugTarget(event, 'tgt-hdmi')">✕ Retirer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORT 3 : PORT VGA -->
+        <div class="port-card" id="card-tgt-vga" data-port-id="vga" data-label="Port VGA Bleu">
+          <div class="port-pin-anchor" id="anchor-tgt-vga"></div>
+          <div class="port-photo-frame">
+            <img src="ports_reels/port_vga_reel.png" alt="Port VGA">
+          </div>
+          <div class="port-details">
+            <div class="port-name-title">🔷 Port VGA</div>
+            <div class="port-sub-spec">Vidéo analogique bleu 15 broches</div>
+            <div class="port-connect-badge" id="badge-tgt-vga">
+              <span>Libre</span>
+              <button class="btn-unplug-port" onclick="simApp.unplugTarget(event, 'tgt-vga')">✕ Retirer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORT 4 : PORT USB 3.0 BLEU -->
+        <div class="port-card" id="card-tgt-usb3" data-port-id="usb" data-label="Port USB 3.0 (Bleu)">
+          <div class="port-pin-anchor" id="anchor-tgt-usb3"></div>
+          <div class="port-photo-frame">
+            <img src="ports_reels/port_usb3_reel.png" alt="Port USB 3.0">
+          </div>
+          <div class="port-details">
+            <div class="port-name-title">🔌 Port USB 3.0</div>
+            <div class="port-sub-spec">Connecteur USB bleu haute vitesse</div>
+            <div class="port-connect-badge" id="badge-tgt-usb3">
+              <span>Libre</span>
+              <button class="btn-unplug-port" onclick="simApp.unplugTarget(event, 'tgt-usb3')">✕ Retirer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORT 5 : PORT USB 2.0 NOIR -->
+        <div class="port-card" id="card-tgt-usb2" data-port-id="usb" data-label="Port USB 2.0 (Noir)">
+          <div class="port-pin-anchor" id="anchor-tgt-usb2"></div>
+          <div class="port-photo-frame">
+            <img src="ports_reels/port_usb2_reel.png" alt="Port USB 2.0">
+          </div>
+          <div class="port-details">
+            <div class="port-name-title">🔌 Port USB 2.0</div>
+            <div class="port-sub-spec">Connecteur USB noir standard</div>
+            <div class="port-connect-badge" id="badge-tgt-usb2">
+              <span>Libre</span>
+              <button class="btn-unplug-port" onclick="simApp.unplugTarget(event, 'tgt-usb2')">✕ Retirer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORT 6 : PORT RJ45 ETHERNET -->
+        <div class="port-card" id="card-tgt-rj45" data-port-id="rj45" data-label="Port Réseau Ethernet RJ45">
+          <div class="port-pin-anchor" id="anchor-tgt-rj45"></div>
+          <div class="port-photo-frame">
+            <img src="ports_reels/port_rj45_reel.png" alt="Port RJ45">
+          </div>
+          <div class="port-details">
+            <div class="port-name-title">🌐 Port RJ45</div>
+            <div class="port-sub-spec">Réseau local Ethernet avec LED</div>
+            <div class="port-connect-badge" id="badge-tgt-rj45">
+              <span>Libre</span>
+              <button class="btn-unplug-port" onclick="simApp.unplugTarget(event, 'tgt-rj45')">✕ Retirer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORT 7 : JACK VERT SORTIE AUDIO -->
+        <div class="port-card" id="card-tgt-jack-green" data-port-id="jack_green" data-label="Prise Jack Verte (Sortie Audio)">
+          <div class="port-pin-anchor" id="anchor-tgt-jack-green"></div>
+          <div class="port-photo-frame">
+            <img src="ports_reels/port_jack_vert_reel.png" alt="Jack Audio Vert">
+          </div>
+          <div class="port-details">
+            <div class="port-name-title">🎧 Prise Jack Verte</div>
+            <div class="port-sub-spec">Sortie audio 3.5mm (Casque / HP)</div>
+            <div class="port-connect-badge" id="badge-tgt-jack-green">
+              <span>Libre</span>
+              <button class="btn-unplug-port" onclick="simApp.unplugTarget(event, 'tgt-jack-green')">✕ Retirer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORT 8 : JACK ROSE ENTREE MICRO -->
+        <div class="port-card" id="card-tgt-jack-pink" data-port-id="jack_pink" data-label="Prise Jack Rose (Micro)">
+          <div class="port-pin-anchor" id="anchor-tgt-jack-pink"></div>
+          <div class="port-photo-frame">
+            <img src="ports_reels/port_jack_rose_reel.png" alt="Jack Micro Rose">
+          </div>
+          <div class="port-details">
+            <div class="port-name-title">🎙️ Prise Jack Rose</div>
+            <div class="port-sub-spec">Entrée micro 3.5mm (Microphone)</div>
+            <div class="port-connect-badge" id="badge-tgt-jack-pink">
+              <span>Libre</span>
+              <button class="btn-unplug-port" onclick="simApp.unplugTarget(event, 'tgt-jack-pink')">✕ Retirer</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- COLONNE DROITE : CONSOLE DE TEST ET TOUR PC -->
+    <aside class="pc-column">
+      <div class="col-title">
+        <span>3. Résultat & Contrôle</span>
+      </div>
+
+      <div class="pc-card-box">
+        <div style="font-size: 0.74rem; font-weight: 800; color: #cbd5e1;">Aperçu du PC en direct</div>
+        
+        <div class="fan-display">
+          <div class="fan-wheel" id="pc-fan-wheel">
+            <svg width="32" height="32" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="14" fill="#0f172a" />
+              <path d="M50 35 C50 15, 75 25, 65 42 Z" fill="#64748b" />
+              <path d="M65 50 C85 50, 75 75, 58 65 Z" fill="#64748b" />
+              <path d="M50 65 C50 85, 25 75, 35 58 Z" fill="#64748b" />
+              <path d="M35 50 C15 50, 25 25, 42 35 Z" fill="#64748b" />
+            </svg>
+          </div>
+          <div style="font-size: 0.7rem; color: #94a3b8;">
+            <div id="fan-status-txt" style="font-weight: 800; color: #f87171;">Ventilateur : Arrêté</div>
+            <div>Alimentation : Hors tension</div>
+          </div>
+        </div>
+
+        <div class="screen-preview-box" id="pc-screen-box">
+          <img src="images_quiz/ecran.png" alt="Écran PC">
+          <div class="screen-boot-badge" id="screen-win-badge">WINDOWS 11</div>
+        </div>
+      </div>
+
+      <div class="pc-diag-log" id="pc-diag-box">
+        <strong>Mode Découverte & Challenge :</strong><br>
+        1. Cliquez sur un câble à gauche.<br>
+        2. Cliquez sur n'importe quel port au centre.<br>
+        3. Cliquez sur <strong>⚡ LANCER LE TEST</strong> pour voir si le PC s'allume ou explose !
+      </div>
+
+      <button class="btn-test" onclick="simApp.runMasterTest()" style="width: 100%; justify-content: center;">
+        ⚡ TESTER L'INSTALLATION
+      </button>
+    </aside>
+
+  </main>
+
+  <!-- MODAL DE RESULTAT / EXPLOSION / SUCCES -->
+  <div class="modal-backdrop" id="modal-popup">
+    <div class="modal-box" id="modal-box-card">
+      <div class="modal-icon" id="modal-icon">💥</div>
+      <div class="modal-title" id="modal-title">EXPLOSION !</div>
+      <div class="modal-desc" id="modal-desc">Explication de l'incident...</div>
+      <div class="modal-btn-row">
+        <button class="modal-btn btn-retry" onclick="simApp.closeModal()" id="modal-btn-action">🔁 Refaire / Modifier les Câbles</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT DU SIMULATEUR -->
+  <script>
+
+    /* MOTEUR SONORE NATIF (WEB AUDIO API) */
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playClick() {
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(450, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(150, this.ctx.currentTime + 0.05);
+        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.05);
+      }
+      playPlug() {
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(280, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(850, this.ctx.currentTime + 0.07);
+        gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.07);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.07);
+      }
+      playUnplug() {
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(700, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, this.ctx.currentTime + 0.07);
+        gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.07);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.07);
+      }
+      playBiosBeep() {
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1000, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.18, this.ctx.currentTime + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.22);
+      }
+      playSuccess() {
+        this.init();
+        if (!this.ctx) return;
+        const freqs = [523.25, 659.25, 783.99, 1046.50];
+        freqs.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.frequency.setValueAtTime(f, this.ctx.currentTime + (i * 0.12));
+          gain.gain.setValueAtTime(0.2, this.ctx.currentTime + (i * 0.12));
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + (i * 0.12) + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + (i * 0.12));
+          osc.stop(this.ctx.currentTime + (i * 0.12) + 0.4);
+        });
+      }
+      playExplosion() {
+        this.init();
+        if (!this.ctx) return;
+        const bufferSize = this.ctx.sampleRate * 1.6;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, this.ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(50, this.ctx.currentTime + 1.2);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(1.0, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 1.5);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start();
+        noise.stop(this.ctx.currentTime + 1.6);
+      }
+    }
+
+    /* MOTEUR PARTICULES CANVAS POUR EXPLOSION */
+    class ParticleEngine {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.particles = [];
+        this.animId = null;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+      explodeAt(x, y) {
+        this.particles = [];
+        for (let i = 0; i < 120; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 16;
+          this.particles.push({
+            x: x, y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.5,
+            size: 2.5 + Math.random() * 6,
+            color: ['#ef4444', '#f59e0b', '#fbbf24', '#ffffff', '#ea580c'][Math.floor(Math.random() * 5)],
+            alpha: 1,
+            gravity: 0.35,
+            drag: 0.95,
+            decay: 0.015 + Math.random() * 0.02,
+            type: 'spark'
+          });
+        }
+        for (let i = 0; i < 45; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.5 + Math.random() * 5;
+          this.particles.push({
+            x: x, y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            size: 20 + Math.random() * 32,
+            color: '#1e293b',
+            alpha: 0.8,
+            gravity: -0.06,
+            drag: 0.94,
+            decay: 0.009 + Math.random() * 0.01,
+            type: 'smoke'
+          });
+        }
+        if (!this.animId) this.loop();
+      }
+      loop() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        let hasAlive = false;
+        for (let p of this.particles) {
+          if (p.alpha <= 0) continue;
+          hasAlive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.alpha -= p.decay;
+          if (p.type === 'smoke') p.size += 0.5;
+
+          this.ctx.save();
+          this.ctx.globalAlpha = Math.max(0, p.alpha);
+          this.ctx.fillStyle = p.color;
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, Math.max(1, p.size), 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.restore();
+        }
+        if (hasAlive) {
+          this.animId = requestAnimationFrame(() => this.loop());
+        } else {
+          this.animId = null;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        }
+      }
+    }
+
+    /* MOTEUR CENTRAL DU CHALLENGE DE CÂBLAGE */
+    class SimulatorApp {
+      constructor() {
+        this.audio = new AudioEngine();
+        this.particles = new ParticleEngine('explosion-canvas');
+        this.svg = document.getElementById('cables-svg');
+        this.wiresHolder = document.getElementById('wires-holder');
+        this.liveWire = document.getElementById('live-wire');
+        this.cableCountDisplay = document.getElementById('cable-count-display');
+        this.diagBox = document.getElementById('pc-diag-box');
+        this.fanWheel = document.getElementById('pc-fan-wheel');
+        this.fanStatusTxt = document.getElementById('fan-status-txt');
+        this.screenBox = document.getElementById('pc-screen-box');
+
+        // Connexions libres : [{ id, cableId, cableType, cableLabel, portCardId, portId, portLabel, color }]
+        this.links = [];
+        this.selectedCableCard = null;
+
+        this.initDOM();
+      }
+
+      initDOM() {
+        // Clic sur n'importe quel élément de la CARTE CABLE (gauche)
+        document.querySelectorAll('.cable-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            this.handleCableCardClick(card);
+          });
+        });
+
+        // Clic sur n'importe quel élément de la CARTE PORT (centre)
+        document.querySelectorAll('.port-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            // Si on clique sur le bouton "Retirer", ne pas déclencher le branchement
+            if (e.target.classList.contains('btn-unplug-port')) return;
+            this.handlePortCardClick(card);
+          });
+        });
+
+        // Suivi du curseur pour le câble dynamique élastique
+        window.addEventListener('mousemove', (e) => {
+          if (this.selectedCableCard) {
+            this.updateLiveWire(e.clientX, e.clientY);
+          }
+        });
+
+        // Echap pour désélectionner
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') this.cancelSelection();
+        });
+
+        // Redimensionnement de fenêtre
+        window.addEventListener('resize', () => {
+          this.renderWires();
+        });
+      }
+
+      handleCableCardClick(card) {
+        this.audio.playClick();
+        const cableId = card.dataset.cableId;
+
+        // Si ce câble est déjà branché et qu'aucun autre tracé n'est en cours, le débrancher
+        const existingIdx = this.links.findIndex(l => l.cableId === cableId);
+        if (existingIdx !== -1 && !this.selectedCableCard) {
+          this.removeLink(existingIdx);
+          return;
+        }
+
+        // Si on clique sur la carte déjà sélectionnée, annuler
+        if (this.selectedCableCard && this.selectedCableCard.id === card.id) {
+          this.cancelSelection();
+          return;
+        }
+
+        // Sélectionner ce câble
+        this.selectCable(card);
+      }
+
+      selectCable(card) {
+        this.cancelSelection();
+        this.selectedCableCard = card;
+        card.classList.add('active-selected');
+
+        // Indiquer aux ports du centre qu'ils peuvent être cliqués
+        document.querySelectorAll('.port-card').forEach(p => p.classList.add('ready-target'));
+
+        const anchor = card.querySelector('.cable-pin-anchor') || card;
+        const rect = anchor.getBoundingClientRect();
+        const svgRect = this.svg.getBoundingClientRect();
+
+        this.startX = rect.left + rect.width / 2 - svgRect.left;
+        this.startY = rect.top + rect.height / 2 - svgRect.top;
+
+        const color = this.getCableColor(card.dataset.type);
+        this.liveWire.setAttribute('stroke', color);
+        this.liveWire.style.opacity = '1';
+
+        this.diagBox.innerHTML = `Câble sélectionné : <strong>${card.dataset.label}</strong>.<br>👉 <strong>Cliquez sur n'importe quel port au centre pour le relier !</strong>`;
+      }
+
+      updateLiveWire(clientX, clientY) {
+        const svgRect = this.svg.getBoundingClientRect();
+        const curX = clientX - svgRect.left;
+        const curY = clientY - svgRect.top;
+
+        const dx = Math.abs(curX - this.startX);
+        const sag = Math.max(30, dx * 0.22);
+        const cx1 = this.startX + (curX - this.startX) * 0.35;
+        const cy1 = this.startY + sag;
+        const cx2 = curX - (curX - this.startX) * 0.35;
+        const cy2 = curY + sag;
+
+        this.liveWire.setAttribute('d', `M ${this.startX} ${this.startY} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${curX} ${curY}`);
+      }
+
+      cancelSelection() {
+        if (this.selectedCableCard) {
+          this.selectedCableCard.classList.remove('active-selected');
+          this.selectedCableCard = null;
+        }
+        document.querySelectorAll('.port-card').forEach(p => p.classList.remove('ready-target'));
+        this.liveWire.style.opacity = '0';
+      }
+
+      /* CLIC SUR UN PORT AU CENTRE : ACCEPTE N'IMPORTE QUELLE RELATION */
+      handlePortCardClick(portCard) {
+        // Si aucun câble n'est sélectionné, mais que ce port est déjà occupé, le débrancher
+        if (!this.selectedCableCard) {
+          const occupiedIdx = this.links.findIndex(l => l.portCardId === portCard.id);
+          if (occupiedIdx !== -1) {
+            this.removeLink(occupiedIdx);
+          }
+          return;
+        }
+
+        // On branche le câble sélectionné sur ce port !
+        const cableCard = this.selectedCableCard;
+
+        // Supprimer toute connexion existante pour ce câble OU pour ce port
+        this.links = this.links.filter(l => l.cableId !== cableCard.dataset.cableId && l.portCardId !== portCard.id);
+
+        const newLink = {
+          id: 'link-' + Date.now(),
+          cableId: cableCard.dataset.cableId,
+          cableType: cableCard.dataset.type,
+          cableLabel: cableCard.dataset.label,
+          portCardId: portCard.id,
+          portId: portCard.dataset.portId,
+          portLabel: portCard.dataset.label,
+          color: this.getCableColor(cableCard.dataset.type)
+        };
+
+        this.links.push(newLink);
+        this.audio.playPlug();
+        this.cancelSelection();
+        this.renderWires();
+
+        this.diagBox.innerHTML = `<strong>${newLink.cableLabel}</strong> relié à <strong>${newLink.portLabel}</strong>.<br>Continuez à câbler ou cliquez sur <strong>⚡ LANCER LE TEST</strong> !`;
+      }
+
+      unplugTarget(event, portCardId) {
+        event.stopPropagation();
+        const idx = this.links.findIndex(l => l.portCardId === 'card-' + portCardId);
+        if (idx !== -1) {
+          this.removeLink(idx);
+        }
+      }
+
+      removeLink(index) {
+        this.audio.playUnplug();
+        this.links.splice(index, 1);
+        this.renderWires();
+      }
+
+      disconnectAll() {
+        this.audio.playUnplug();
+        this.links = [];
+        this.cancelSelection();
+        this.resetPCState();
+        this.renderWires();
+        this.diagBox.innerHTML = `<strong>Tous les câbles ont été débranchés.</strong> Le banc de test est prêt.`;
+      }
+
+      getCableColor(type) {
+        switch (type) {
+          case 'pwr': return '#ef4444';
+          case 'hdmi': return '#fbbf24';
+          case 'vga': return '#3b82f6';
+          case 'usb_kb':
+          case 'usb_mouse': return '#06b6d4';
+          case 'rj45': return '#10b981';
+          case 'jack_green': return '#22c55e';
+          case 'jack_pink': return '#ec4899';
+          default: return '#38bdf8';
+        }
+      }
+
+      renderWires() {
+        this.wiresHolder.innerHTML = '';
+        const svgRect = this.svg.getBoundingClientRect();
+
+        // Réinitialiser les états visuels des cartes
+        document.querySelectorAll('.cable-card').forEach(c => {
+          c.classList.remove('is-connected');
+          const tag = c.querySelector('.cable-status-tag');
+          if (tag) tag.innerText = 'En attente';
+        });
+
+        document.querySelectorAll('.port-card').forEach(p => {
+          p.classList.remove('is-occupied');
+          const badge = p.querySelector('.port-connect-badge span');
+          if (badge) badge.innerText = 'Libre';
+        });
+
+        // Dessiner chaque câble relié
+        this.links.forEach((link, idx) => {
+          const cableCard = document.querySelector(`.cable-card[data-cable-id="${link.cableId}"]`);
+          const portCard = document.getElementById(link.portCardId);
+          if (!cableCard || !portCard) return;
+
+          // Mettre à jour les badges
+          cableCard.classList.add('is-connected');
+          const cableTag = cableCard.querySelector('.cable-status-tag');
+          if (cableTag) cableTag.innerText = `Relié : ${link.portLabel.split(' ')[0]}`;
+
+          portCard.classList.add('is-occupied');
+          const portBadge = portCard.querySelector('.port-connect-badge span');
+          if (portBadge) portBadge.innerText = `${link.cableLabel}`;
+
+          // Calculer les coordonnées exactes relatives à l'overlay SVG
+          const anchorA = cableCard.querySelector('.cable-pin-anchor') || cableCard;
+          const anchorB = portCard.querySelector('.port-pin-anchor') || portCard;
+
+          const rectA = anchorA.getBoundingClientRect();
+          const rectB = anchorB.getBoundingClientRect();
+
+          const x1 = rectA.left + rectA.width / 2 - svgRect.left;
+          const y1 = rectA.top + rectA.height / 2 - svgRect.top;
+          const x2 = rectB.left + rectB.width / 2 - svgRect.left;
+          const y2 = rectB.top + rectB.height / 2 - svgRect.top;
+
+          const dx = Math.abs(x2 - x1);
+          const sag = Math.max(25, dx * 0.16) + (idx % 3) * 10;
+          const cx1 = x1 + (x2 - x1) * 0.4;
+          const cy1 = y1 + sag;
+          const cx2 = x2 - (x2 - x1) * 0.4;
+          const cy2 = y2 + sag;
+
+          const d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+
+          // Ombre d'épaisseur
+          const shadow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          shadow.setAttribute('d', d);
+          shadow.setAttribute('stroke', '#020617');
+          shadow.setAttribute('stroke-width', '8');
+          shadow.setAttribute('fill', 'none');
+          shadow.setAttribute('stroke-linecap', 'round');
+          this.wiresHolder.appendChild(shadow);
+
+          // Câble coloré au premier plan
+          const wire = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          wire.setAttribute('d', d);
+          wire.setAttribute('stroke', link.color);
+          wire.setAttribute('stroke-width', '5');
+          wire.setAttribute('fill', 'none');
+          wire.setAttribute('stroke-linecap', 'round');
+          wire.setAttribute('class', 'clickable-wire');
+          wire.setAttribute('filter', 'url(#neon-glow)');
+          wire.setAttribute('title', `${link.cableLabel} ➔ ${link.portLabel} (Cliquer pour débrancher)`);
+          wire.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.removeLink(idx);
+          });
+          this.wiresHolder.appendChild(wire);
+
+          // Fiches connecteurs métalliques aux deux bouts
+          [{x: x1, y: y1}, {x: x2, y: y2}].forEach(pt => {
+            const pin = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            pin.setAttribute('cx', pt.x);
+            pin.setAttribute('cy', pt.y);
+            pin.setAttribute('r', '5.5');
+            pin.setAttribute('fill', link.color);
+            pin.setAttribute('stroke', '#ffffff');
+            pin.setAttribute('stroke-width', '2');
+            this.wiresHolder.appendChild(pin);
+          });
+        });
+
+        this.cableCountDisplay.innerText = `${this.links.length} / 8 câbles reliés`;
+      }
+
+      resetPCState() {
+        this.fanWheel.classList.remove('fan-spinning');
+        this.fanStatusTxt.innerText = 'Ventilateur : Arrêté';
+        this.fanStatusTxt.style.color = '#f87171';
+        this.screenBox.classList.remove('screen-is-on');
+      }
+
+      /* LANCER LE TEST : SI OUI OK, SI NON EXPLODE (REFAIRE) */
+      runMasterTest() {
+        if (this.links.length === 0) {
+          this.openModal('⚠️', 'Aucun Câble Branché !', `Vous devez relier au moins le câble d'alimentation 220V et les périphériques aux ports réels du centre avant de tester.`, false);
+          return;
+        }
+
+        const pwrLink = this.links.find(l => l.cableType === 'pwr');
+        const hdmiLink = this.links.find(l => l.cableType === 'hdmi');
+        const vgaLink = this.links.find(l => l.cableType === 'vga');
+        const kbLink = this.links.find(l => l.cableType === 'usb_kb');
+        const mouseLink = this.links.find(l => l.cableType === 'usb_mouse');
+        const rj45Link = this.links.find(l => l.cableType === 'rj45');
+        const headsetLink = this.links.find(l => l.cableType === 'jack_green');
+        const micLink = this.links.find(l => l.cableType === 'jack_pink');
+
+        // 1. DANGER COURT-CIRCUIT 220V SUR MAUVAIS PORT ➔ EXPLOSION TOTALE !
+        if (pwrLink && pwrLink.portId !== 'pwr') {
+          this.explodePort(pwrLink.portCardId, `
+            💥 <strong>EXPLOSION CATASTROPHIQUE !</strong><br><br>
+            Vous avez branché le <strong>Câble Secteur 220V</strong> sur : <strong>${pwrLink.portLabel}</strong> !<br>
+            Une surtension de 220 Volts a traversé un port basse tension (5V) : la carte mère a littéralement explosé en fumée !
+          `);
+          return;
+        }
+
+        // 2. OUBLI ALIMENTATION 220V
+        if (!pwrLink) {
+          this.openModal("⚡", "Le PC ne S'allume Pas !", `
+            Le PC n'a aucun courant électrique !<br><br>
+            Branchez le <strong>Câble Secteur 220V</strong> sur la <strong>Prise d'Alimentation IEC</strong> au centre pour alimenter le PC.
+          `, false);
+          return;
+        }
+
+        // 3. ERREUR DE BRANCHEMENT D'UN CABLE (SI NON EXPLODE !)
+        for (let link of this.links) {
+          let expectedPortId = '';
+          if (link.cableType === 'pwr') expectedPortId = 'pwr';
+          else if (link.cableType === 'hdmi') expectedPortId = 'hdmi';
+          else if (link.cableType === 'vga') expectedPortId = 'vga';
+          else if (link.cableType === 'usb_kb' || link.cableType === 'usb_mouse') expectedPortId = 'usb';
+          else if (link.cableType === 'rj45') expectedPortId = 'rj45';
+          else if (link.cableType === 'jack_green') expectedPortId = 'jack_green';
+          else if (link.cableType === 'jack_pink') expectedPortId = 'jack_pink';
+
+          if (link.portId !== expectedPortId) {
+            this.explodePort(link.portCardId, `
+              💥 <strong>COURT-CIRCUIT & ERREUR DE CONNECTIQUE !</strong><br><br>
+              Vous avez branché <strong>${link.cableLabel}</strong> dans <strong>${link.portLabel}</strong> !<br>
+              Ces connecteurs physiques sont incompatibles. Le port a surchauffé et grillé !
+            `);
+            return;
+          }
+        }
+
+        // 4. VERIFICATION DE LA CONFIGURATION MINIMALE POUR DEMARRER
+        const hasScreen = (hdmiLink && hdmiLink.portId === 'hdmi') || (vgaLink && vgaLink.portId === 'vga');
+        const hasKb = (kbLink && kbLink.portId === 'usb');
+        const hasMouse = (mouseLink && mouseLink.portId === 'usb');
+
+        if (!hasScreen) {
+          this.fanWheel.classList.add('fan-spinning');
+          this.fanStatusTxt.innerText = 'Ventilateur : En marche';
+          this.fanStatusTxt.style.color = '#34d399';
+          this.audio.playBiosBeep();
+          this.openModal('🖥️', 'Écran Noir (Pas de Signal Vidéo)', `
+            Le ventilateur tourne et le PC est alimenté, mais <strong>l'écran reste noir</strong> !<br><br>
+            Reliez l'écran au PC avec le <strong>Câble HDMI</strong> ou le <strong>Câble VGA</strong> sur son port correspondant.
+          `, false);
+          return;
+        }
+
+        if (!hasKb || !hasMouse) {
+          this.fanWheel.classList.add('fan-spinning');
+          this.fanStatusTxt.innerText = 'Ventilateur : En marche';
+          this.fanStatusTxt.style.color = '#34d399';
+          this.audio.playBiosBeep();
+          const missing = !hasKb ? 'le Clavier USB' : 'la Souris USB';
+          this.openModal('⌨️', 'Contrôle Impossible', `
+            Le système a démarré mais Windows demande : <em>'Périphérique de contrôle absent !'</em><br><br>
+            Branchez <strong>${missing}</strong> sur l'un des ports USB disponibles.
+          `, false);
+          return;
+        }
+
+        // 5. SUCCES TOTAL : PC 100% FONCTIONNEL !
+        this.fanWheel.classList.add('fan-spinning');
+        this.fanStatusTxt.innerText = 'Ventilateur : En marche';
+        this.fanStatusTxt.style.color = '#34d399';
+        this.screenBox.classList.add('screen-is-on');
+        this.audio.playBiosBeep();
+
+        setTimeout(() => {
+          this.audio.playSuccess();
+          let bonus = '';
+          if (rj45Link && rj45Link.portId === 'rj45') bonus += '• 🌐 <strong>Réseau Ethernet actif :</strong> Connexion Internet OK<br>';
+          if (headsetLink && headsetLink.portId === 'jack_green') bonus += '• 🎧 <strong>Audio Stéréo :</strong> Casque opérationnel sur Jack Vert<br>';
+          if (micLink && micLink.portId === 'jack_pink') bonus += '• 🎙️ <strong>Microphone :</strong> Voix opérationnelle sur Jack Rose<br>';
+
+          this.openModal('🎉', 'FÉLICITATIONS ! CÂBLAGE 100% RÉUSSI !', `
+            Vous avez relevé le challenge avec brio sans faire exploser le PC !<br><br>
+            • ⚡ <strong>Alimentation 220V :</strong> OK<br>
+            • 🖥️ <strong>Affichage Écran :</strong> OK (${hdmiLink ? 'HDMI Numérique' : 'VGA Analogique'})<br>
+            • ⌨️ <strong>Clavier & Souris :</strong> Ports USB OK<br>
+            ${bonus}
+            <br>
+            🏆 <strong>Note : 20 / 20 • Excellent Technicien de la Connectique !</strong>
+          `, true);
+        }, 350);
+      }
+
+      /* EXPLOSION DU PORT EN FAUTE */
+      explodePort(portCardId, message) {
+        this.audio.playExplosion();
+        const root = document.getElementById('workspace-container');
+        root.classList.add('screen-exploding');
+        setTimeout(() => root.classList.remove('screen-exploding'), 700);
+
+        const card = document.getElementById(portCardId);
+        if (card) {
+          card.classList.add('exploding-target');
+          setTimeout(() => card.classList.remove('exploding-target'), 2500);
+        }
+
+        const rect = card ? card.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+        this.particles.explodeAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+        setTimeout(() => {
+          this.openModal('💥', 'BOOM ! EXPLOSION DU PC !', message, false);
+        }, 450);
+      }
+
+      openModal(icon, title, desc, isWin) {
+        document.getElementById('modal-icon').innerText = icon;
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-desc').innerHTML = desc;
+        const btn = document.getElementById('modal-btn-action');
+        if (isWin) {
+          btn.className = 'modal-btn';
+          btn.innerText = '🏆 Terminer le TP';
+        } else {
+          btn.className = 'modal-btn btn-retry';
+          btn.innerText = '🔁 Refaire / Modifier les Câbles';
+        }
+        document.getElementById('modal-popup').style.display = 'flex';
+      }
+
+      closeModal() {
+        document.getElementById('modal-popup').style.display = 'none';
+      }
+
+      openHelpModal() {
+        this.openModal('📋', 'Fiche Mémo : Connecteurs & Ports', `
+          <div style="font-size: 0.85rem; line-height: 1.6;">
+            • <strong>Prise IEC 220V :</strong> Câble d'alimentation électrique secteur (3 broches).<br>
+            • <strong>Port HDMI :</strong> Câble vidéo numérique biseauté haute définition.<br>
+            • <strong>Port VGA :</strong> Câble vidéo analogique bleu à 15 broches avec vis.<br>
+            • <strong>Ports USB 2.0 / 3.0 :</strong> Câbles universels pour Clavier, Souris, etc.<br>
+            • <strong>Port RJ45 :</strong> Câble réseau Ethernet à clip transparent.<br>
+            • <strong>Jack Vert (3.5mm) :</strong> Sortie audio pour le Casque ou enceintes.<br>
+            • <strong>Jack Rose (3.5mm) :</strong> Entrée audio pour le Microphone.
+          </div>
+        `, false);
+      }
+    }
+
+    const simApp = new SimulatorApp();
+  
+  </script>
+</body>
+</html>

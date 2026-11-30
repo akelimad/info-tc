@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scénario Pédagogique - Séance 2 (Tronc Commun)</title>
+    <style>
+        :root {
+            --coral-banner: #eb5757;
+            --coral-header: #f87171;
+            --coral-light: #fef2f2;
+            --coral-ribbon: #d93838;
+            --border-dark: #000000;
+            --text-dark: #111827;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: var(--text-dark);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .page-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 900px;
+            padding: 28px 38px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        /* BANNIÈRE HAUTE OFFICIELLE */
+        .top-arch-banner {
+            background: linear-gradient(180deg, #e63946 0%, #eb5757 100%);
+            color: white;
+            text-align: center;
+            padding: 16px 20px;
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            border-radius: 0 0 50% 50% / 0 0 35px 35px;
+            margin: -28px -38px 24px -38px;
+            text-shadow: 1px 2px 4px rgba(0,0,0,0.25);
+            box-shadow: 0 4px 10px rgba(230, 57, 70, 0.25);
+        }
+
+        /* TABLEAUX GRILLE STYLE INSPECTION */
+        table.grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid var(--border-dark);
+            margin-bottom: 20px;
+            font-size: 0.93rem;
+        }
+
+        table.grid-table th, table.grid-table td {
+            border: 2px solid var(--border-dark);
+            padding: 8px 11px;
+            vertical-align: middle;
+        }
+
+        .bg-coral-title {
+            background-color: var(--coral-header);
+            font-weight: 800;
+            text-align: center;
+            color: #000;
+        }
+
+        .bg-coral-label {
+            background-color: #fca5a5;
+            font-weight: 700;
+            text-align: center;
+            color: #000;
+            width: 130px;
+        }
+
+        .bg-light-label {
+            background-color: #fee2e2;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .vertical-header {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            background-color: var(--coral-header);
+            font-weight: 900;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 10px 6px;
+            letter-spacing: 1px;
+            width: 48px;
+        }
+
+        /* RUBANS TITRES DOCUMENTS (STYLE ARROW RIBBON) */
+        .ribbon-banner {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(90deg, #d93838 0%, #eb5757 100%);
+            color: white;
+            padding: 8px 35px 8px 25px;
+            font-weight: 900;
+            font-size: 1.25rem;
+            border-radius: 4px 0 0 4px;
+            margin: 22px 0 16px -38px;
+            position: relative;
+            box-shadow: 2px 3px 8px rgba(0,0,0,0.18);
+        }
+
+        .ribbon-banner::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            border-top: 22px solid transparent;
+            border-bottom: 22px solid transparent;
+            border-right: 18px solid #ffffff;
+        }
+
+        .activity-card {
+            border: 2px solid var(--border-dark);
+            border-radius: 8px;
+            margin-bottom: 18px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .activity-header {
+            background: #fee2e2;
+            border-bottom: 2px solid var(--border-dark);
+            padding: 7px 14px;
+            font-weight: 800;
+            font-size: 0.98rem;
+            color: #b91c1c;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .activity-body {
+            padding: 12px 14px;
+        }
+
+        .activity-body p {
+            line-height: 1.45;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+        }
+
+        .activity-body ol, .activity-body ul {
+            margin-left: 24px;
+            line-height: 1.5;
+            font-size: 0.92rem;
+        }
+
+        .img-preview {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            margin: 8px auto;
+            display: block;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .formula-box {
+            border: 2px dashed var(--coral-banner);
+            background: #fff5f5;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #991b1b;
+            margin: 12px 0;
+        }
+
+        /* SCHÉMAS FONCTIONNELS */
+        .functional-scheme {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scheme-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .scheme-box {
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 2px solid #000;
+            font-weight: 800;
+            text-align: center;
+            min-width: 160px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+            font-size: 0.88rem;
+        }
+
+        .box-input {
+            background: #dbeafe;
+            border-color: #2563eb;
+            color: #1e40af;
+        }
+
+        .box-cpu {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
+            font-size: 0.98rem;
+            padding: 12px 18px;
+        }
+
+        .box-output {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #166534;
+        }
+
+        .box-storage {
+            background: #f3e8ff;
+            border-color: #9333ea;
+            color: #6b21a8;
+        }
+
+        .arrow-right {
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: #475569;
+        }
+
+        .arrow-updown {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #9333ea;
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .badge-input { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+        .badge-output { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .badge-io { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+
+        /* BOUTON D'IMPRESSION FLOTTANT */
+        .print-btn-bar {
+            position: fixed;
+            bottom: 20px;
+            right: 25px;
+            z-index: 1000;
+        }
+
+        .print-btn {
+            background: #1e293b;
+            color: white;
+            border: 2px solid var(--coral-header);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .print-btn:hover {
+            background: #0f172a;
+            transform: translateY(-2px);
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .page-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 18px 24px;
+                max-width: 100%;
+                page-break-after: always;
+            }
+            .print-btn-bar {
+                display: none;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+
+    <div class="print-btn-bar">
+        <button class="print-btn" onclick="window.print()">🖨️ Imprimer le Scénario (PDF)</button>
+    </div>
+
+    <!-- ==================== CONTAINER 1 (PDF PAGE 1) : CADRAGE ADMINISTRATIF & DIDACTIQUE ==================== -->
+    <div class="page-container">
+        <div class="top-arch-banner">Scénario pédagogique</div>
+
+        <table class="grid-table">
+            <tr>
+                <td class="bg-coral-title" style="width: 15%;">Discipline</td>
+                <td style="width: 35%; font-weight: bold; text-align: center;">Informatique</td>
+                <td class="bg-coral-title" style="width: 15%;">Réalisé par :</td>
+                <td style="width: 35%;">Professeur : ................................................</td>
+            </tr>
+            <tr>
+                <td class="bg-coral-title">Cycle</td>
+                <td style="text-align: center;">Secondaire qualifiant</td>
+                <td class="bg-coral-title">Réalisé le :</td>
+                <td>................................................</td>
+            </tr>
+            <tr>
+                <td class="bg-coral-title">Niveau</td>
+                <td style="text-align: center; font-weight: bold;">Tronc commun</td>
+                <td class="bg-coral-title">Module</td>
+                <td>Généralités sur les systèmes informatiques</td>
+            </tr>
+            <tr>
+                <td class="bg-coral-title">Durée</td>
+                <td style="text-align: center; font-weight: bold; color: #b91c1c;">2 heures (110 min)</td>
+                <td class="bg-coral-title">Chapitre</td>
+                <td>Structure de base d'un ordinateur</td>
+            </tr>
+            <tr>
+                <td colspan="2" class="bg-light-label" style="text-align: center; font-size: 0.88rem;">
+                    Configuration : Salle mixte (Tables centrales + Postes en U)
+                </td>
+                <td class="bg-coral-title">Séance</td>
+                <td style="font-size: 0.88rem; font-weight: bold; color: #b91c1c;">
+                    Séance 2 : Schéma fonctionnel, Périphériques & Connectique
+                </td>
+            </tr>
+        </table>
+
+        <!-- COMPÉTENCES VISÉES -->
+        <table class="grid-table">
+            <tr>
+                <td class="vertical-header" style="height: 110px;">Compétences visées</td>
+                <td style="padding: 10px 14px; line-height: 1.6;">
+                    <strong>À la fin de ce module l'apprenant doit être capable de :</strong>
+                    <ul style="margin-left: 24px; margin-top: 6px;">
+                        <li>Distinguer les différents composants d’un système informatique (Unité Centrale et Périphériques).</li>
+                        <li>Maîtriser les notions de base de la technologie informatique et le schéma fonctionnel.</li>
+                        <li>Réaliser une prise en main rapide, un câblage rigoureux et sécurisé des connecteurs du PC.</li>
+                    </ul>
+                </td>
+            </tr>
+        </table>
+
+        <!-- ANALYSE DES SAVOIRS -->
+        <table class="grid-table">
+            <tr>
+                <td rowspan="4" class="vertical-header" style="height: 180px;">Analyse des savoirs</td>
+                <td class="bg-coral-label">Pré-requis</td>
+                <td>Donnée, Information, Traitement automatique (Entrée ➔ Traitement ➔ Sortie), Système informatique (Matériel, Logiciel, Données, Utilisateur).</td>
+            </tr>
+            <tr>
+                <td class="bg-coral-label">Savoirs</td>
+                <td>Ordinateur, Unité Centrale, Périphériques, Schéma fonctionnel canonique, Familles : Entrée (Input), Sortie (Output), Stockage et E/S, Connectique et ports réels (HDMI, VGA, USB, RJ45, Audio, 220V).</td>
+            </tr>
+            <tr>
+                <td class="bg-coral-label">Savoirs faire</td>
+                <td>
+                    • Reproduire et annoter le schéma fonctionnel de l'ordinateur.<br>
+                    • Classifier un périphérique usuel ou nouveau selon le sens du flux.<br>
+                    • Identifier les ports réels de la carte mère et relier les câbles sans erreur ni court-circuit.
+                </td>
+            </tr>
+            <tr>
+                <td class="bg-coral-label">Savoir être</td>
+                <td>Rigueur scientifique, respect du matériel informatique et des câbles, esprit d'équipe et coopération lors des défis numériques en binôme.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ==================== CONTAINER 2 (PDF PAGE 2) : PROLONGEMENTS & DISPOSITIF ==================== -->
+    <div class="page-container">
+        <!-- PROLONGEMENTS -->
+        <table class="grid-table">
+            <tr>
+                <td class="bg-coral-label" style="width: 20%;">Prolongements</td>
+                <td style="padding: 10px 14px; line-height: 1.6;">
+                    • <strong>Séance 3 :</strong> Architecture interne de l'Unité Centrale (Carte mère, Processeur/CPU, Mémoires RAM/ROM, Bus).<br>
+                    • <strong>Séance 4 :</strong> Les logiciels (Système d'exploitation et logiciels d'application).<br>
+                    • <strong>Module 2 :</strong> Exploitation et prise en main pratique de l'ordinateur et du système d'exploitation.
+                </td>
+            </tr>
+        </table>
+
+        <!-- DISPOSITIF D'APPRENTISSAGE -->
+        <table class="grid-table">
+            <tr>
+                <td rowspan="2" class="vertical-header" style="height: 220px;">Dispositif d'apprentissage</td>
+                <td class="bg-coral-label" style="width: 25%;">Objectifs pédagogiques visés</td>
+                <td style="padding: 10px 14px; line-height: 1.65;">
+                    • Découvrir la structure matérielle de base d'un ordinateur (Unité Centrale vs Périphériques).<br>
+                    • Maîtriser et annoter le <strong>schéma fonctionnel d'un ordinateur</strong>.<br>
+                    • Classifier les périphériques usuels en <strong>3 familles</strong> (Entrée, Sortie, Stockage/E-S) selon la règle du flux.<br>
+                    • Découvrir la fonction des équipements mixtes (écran tactile) et de stockage (clé USB, SSD).<br>
+                    • Identifier les <strong>ports réels de la carte mère</strong> et maîtriser le câblage sécurisé des câbles.
+                </td>
+            </tr>
+            <tr>
+                <td class="bg-coral-label">Le matériel et les ressources externes nécessaires</td>
+                <td style="padding: 10px 14px; line-height: 1.6; font-size: 0.88rem;">
+                    • Un ordinateur et un vidéoprojecteur relié au poste professeur ;<br>
+                    • Le tableau blanc divisé en 3 zones (Vocabulaire / Schémas / Trace écrite) ;<br>
+                    • Unité centrale réelle de démonstration, câbles et périphériques réels ;<br>
+                    • 12 postes de travail élèves configurés avec le portail <code>tp/index.html</code> (Challenge Schéma <code>challenge_peripheriques_podium.html</code> et Simulateur Câblage <code>simulateur_cablage_pc.html</code>) ;<br>
+                    • <strong>Document 01 :</strong> Activités de découverte et situation-problème ;<br>
+                    • <strong>Document 02 :</strong> Résumé du cours structuré en 3 respirations ;<br>
+                    • <strong>Document 03 :</strong> Activités d'évaluation (Défi numérique & Étude de cas).
+                </td>
+            </tr>
+        </table>
+
+        <div style="margin-top: 30px; text-align: center; color: #6b7280; font-size: 0.85rem;">
+            Document officiel conforme aux Orientations Pédagogiques - Ministère de l'Éducation Nationale
+        </div>
+    </div>
+
+    <!-- ==================== CONTAINER 3 (PDF PAGES 3 & 4) : DÉROULEMENT SÉQUENCÉ (110 MIN) ==================== -->
+    <div class="page-container">
+        <h2 style="text-align: center; font-size: 1.8rem; font-weight: 900; margin-bottom: 16px; color: #111;">
+            Déroulement de la séance
+        </h2>
+
+        <table class="grid-table" id="deroulement-table" style="font-size: 0.88rem;">
+            <thead>
+                <tr class="bg-coral-title">
+                    <th style="width: 15%; padding: 7px 8px;">Phase</th>
+                    <th style="width: 44%; padding: 7px 8px;">Activités de l’enseignant</th>
+                    <th style="width: 27%; padding: 7px 8px;">Activités de l’apprenant</th>
+                    <th style="width: 14%; padding: 7px 8px;">Ressources</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- PHASE 1 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 800; background: #fff1f2; padding: 7px 8px;">
+                        Mise en situation<br>
+                        <span style="color: #b91c1c; font-size: 0.82rem;">(15 min)</span>
+                    </td>
+                    <td style="line-height: 1.4; padding: 7px 9px;">
+                        • <strong>Rappel (5 min) :</strong> Interroge oralement les élèves sur la chaîne : <code>Entrée ➔ Traitement ➔ Sortie</code>.<br>
+                        • <strong>Situation-problème (10 min) :</strong> Présente l'<strong>Unité Centrale seule</strong> sans périphériques (Activité 1, Doc 01). L'allume : diode allumée, ventilateur actif.<br>
+                        • Question défi : <em>« L'ordinateur fonctionne-t-il ? Peut-on lui commander un calcul ? Peut-il afficher le résultat ? Pourquoi ? »</em><br>
+                        • Fait émerger la notion de <strong>périphériques</strong> (organes de liaison indispensables).
+                    </td>
+                    <td style="line-height: 1.4; padding: 7px 9px;">
+                        • Réactive ses acquis.<br>
+                        • Constate qu'un cerveau sans organes sensoriels ni effecteurs est inutilisable.<br>
+                        • Déduit le rôle indispensable des périphériques d'interaction.
+                    </td>
+                    <td style="font-size: 0.8rem; line-height: 1.35; padding: 7px 8px;">
+                        • Vidéoprojecteur<br>
+                        • Tableau blanc<br>
+                        • Tour PC réelle<br>
+                        • Document 01 (Act. 1)<br>
+                        • Image tour isolée
+                    </td>
+                </tr>
+
+                <!-- PHASE 2 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 800; background: #fff1f2; padding: 7px 8px;">
+                        Phase de construction<br>
+                        <span style="color: #b91c1c; font-size: 0.82rem;">(45 min)</span>
+                    </td>
+                    <td style="line-height: 1.4; padding: 7px 9px;">
+                        • <strong>Analogie & Schéma Fonctionnel :</strong> Analogie du corps humain (Activité 2). Formalise le schéma :<br>
+                        <code>Entrée ➔ [ Unité Centrale ] ➔ Sortie</code> et liaison <code>🔁 Stockage (E/S)</code>.<br>
+                        ➔ <em>Micro-Pause 1 :</em> Faire noter I et II du Document 02.<br><br>
+                        • <strong>Classification des Périphériques :</strong> Règle d'or du flux :<br>
+                        &nbsp;&nbsp;* <em>Extérieur ➔ UC = Entrée</em> | *UC ➔ Extérieur = Sortie*.<br>
+                        Classe les 12 équipements usuels (Activité 4).<br>
+                        ➔ <em>Micro-Pause 2 :</em> Faire noter III.1 et III.2 du Document 02.<br><br>
+                        • <strong>Cas Mixtes & Connectique Réelle :</strong> Écran tactile (E/S) et stockage permanent (Activité 5). Découverte des <strong>ports réels</strong> de la carte mère (Activité 6 : HDMI, VGA, USB, RJ45, Jack, 220V).<br>
+                        ➔ <em>Micro-Pause 3 :</em> Faire noter III.3 et IV du Document 02.
+                    </td>
+                    <td style="line-height: 1.4; padding: 7px 9px;">
+                        • Relie le corps humain à l'ordinateur.<br>
+                        • Construit le schéma fonctionnel au tableau.<br>
+                        • Applique la règle du flux de transmission.<br>
+                        • Catégorise les périphériques.<br>
+                        • Justifie le statut de l'écran tactile et du stockage.<br>
+                        • Repère les ports réels du PC.<br>
+                        • Note la trace écrite lors des 3 micro-pauses.
+                    </td>
+                    <td style="font-size: 0.8rem; line-height: 1.35; padding: 7px 8px;">
+                        • Vidéoprojecteur<br>
+                        • Tableau blanc<br>
+                        • Document 01 (Act. 2 à 6)<br>
+                        • Document 02<br>
+                        • Carte mère réelle / Image <code>motherboard_io_ports.png</code>
+                    </td>
+                </tr>
+
+                <!-- PHASE 3 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 800; background: #fff1f2; padding: 7px 8px;">
+                        Pratique & Défi PC<br>
+                        <span style="color: #b91c1c; font-size: 0.82rem;">(38 min)</span>
+                    </td>
+                    <td style="line-height: 1.4; padding: 7px 9px;">
+                        • Passage calme vers les postes en U en binômes.<br>
+                        • Lance le portail réseau <code>tp/index.html</code> :<br>
+                        &nbsp;&nbsp;1. <strong>Défi Schéma (15 min) :</strong> Application <code>challenge_peripheriques_podium.html</code> (glisser-déposer au schéma, score et podium).<br>
+                        &nbsp;&nbsp;2. <strong>Simulateur Câblage (20 min) :</strong> Application <code>simulateur_cablage_pc.html</code>. Style Packet Tracer : relier les 8 câbles réels aux ports correspondants, tester le démarrage du PC sans explosion 220V.<br>
+                        • Régule le temps, challenge les choix et valide les raccordements.
+                    </td>
+                    <td style="line-height: 1.4; padding: 7px 9px;">
+                        • Rejoint son poste en binôme.<br>
+                        • Réalise le glisser-déposer sur le schéma fonctionnel interactif.<br>
+                        • Câble les périphériques sur les ports réels.<br>
+                        • Corrige ses erreurs en cas d'incident et obtient le boot Windows 11.
+                    </td>
+                    <td style="font-size: 0.8rem; line-height: 1.35; padding: 7px 8px;">
+                        • Postes élèves en U<br>
+                        • Portail <code>tp/index.html</code><br>
+                        • Challenge Schéma<br>
+                        • Simulateur de câblage PC<br>
+                        • Document 03 (Éval 1)
+                    </td>
+                </tr>
+
+                <!-- PHASE 4 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 800; background: #fff1f2; padding: 7px 8px;">
+                        Évaluation & Clôture<br>
+                        <span style="color: #b91c1c; font-size: 0.82rem;">(12 min)</span>
+                    </td>
+                    <td style="line-height: 1.4; padding: 7px 9px;">
+                        • <strong>Transfert (8 min) :</strong> Projette le cas de la <em>Borne Interactive de Commande (Gare ONCF / Fast-food)</em> (Document 03, Éval 2).<br>
+                        • Interroge 2 élèves pour extraire l'Unité Centrale masquée et classifier ses 6 organes.<br>
+                        • Procédure de clôture (4 min) : Démarrer ➔ Arrêter.<br>
+                        • Vérifie l'extinction des machines et le rangement.
+                    </td>
+                    <td style="line-height: 1.4; padding: 7px 9px;">
+                        • Mobilise ses acquis sur la borne interactive.<br>
+                        • Éteint proprement son poste.<br>
+                        • Range son tabouret et quitte la salle dans l'ordre.
+                    </td>
+                    <td style="font-size: 0.8rem; line-height: 1.35; padding: 7px 8px;">
+                        • Tableau blanc<br>
+                        • Vidéoprojecteur<br>
+                        • Document 03 (Éval 2)
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ==================== CONTAINER 4 (PDF PAGES 5 & 6) : DOCUMENT 01 - ACTIVITÉS (1 À 4) ==================== -->
+    <div class="page-container">
+        <div class="ribbon-banner">Document 01: Activités</div>
+
+        <!-- ACTIVITÉ 1 -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <span>Activité 1 : L'Énigme du Boîtier Muet</span>
+                <span>Situation-Problème Déclenchante</span>
+            </div>
+            <div class="activity-body">
+                <div style="display: flex; gap: 14px; align-items: center;">
+                    <img src="situation_seance2_tour.jpg" style="width: 200px; border-radius: 6px; border: 1px solid #cbd5e1;" alt="Tour seule">
+                    <div>
+                        <p><strong>Situation :</strong> En entrant en classe, Ahmed pose une clé USB contenant son exposé sur le bureau. Il allume le grand boîtier noir (l'Unité Centrale). Le voyant bleu s'illumine, le ventilateur tourne à pleine vitesse, mais Ahmed est désorienté :</p>
+                        <blockquote style="font-style: italic; color: #991b1b; border-left: 3px solid #b91c1c; padding-left: 10px; margin: 6px 0;">
+                            « L'ordinateur est bien allumé, mais je ne vois aucune image, je n'entends rien et je ne peux rien lui commander ! »
+                        </blockquote>
+                    </div>
+                </div>
+                <ol style="margin-top: 8px;">
+                    <li>Ce boîtier central allumé peut-il à lui seul recevoir des ordres d'Ahmed ou lui présenter des résultats ? Pourquoi ?</li>
+                    <li>De quels équipements supplémentaires indispensables Ahmed a-t-il besoin pour afficher sa présentation, taper du texte et entendre le son ?</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- ACTIVITÉ 2 -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <span>Activité 2 : L'Ordinateur et le Corps Humain</span>
+                <span>Analogie Didactique</span>
+            </div>
+            <div class="activity-body">
+                <p>Pour comprendre l'architecture d'un ordinateur, comparons son fonctionnement à celui du corps humain réalisant une tâche intellectuelle :</p>
+                <table class="grid-table" style="margin-top: 6px; margin-bottom: 6px;">
+                    <tr>
+                        <th class="bg-coral-title" style="width: 30%;">Organe humain</th>
+                        <th class="bg-coral-title" style="width: 35%;">Rôle fonctionnel</th>
+                        <th class="bg-coral-title" style="width: 35%;">Équivalent dans l'ordinateur</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Yeux, Oreilles, Peau</strong></td>
+                        <td>Capter les signaux du monde extérieur</td>
+                        <td>............................................................</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cerveau (calcul & réflexion)</strong></td>
+                        <td>Traiter les données et décider</td>
+                        <td>............................................................</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bouche (voix), Mains (écriture)</strong></td>
+                        <td>Transmettre les résultats vers l'extérieur</td>
+                        <td>............................................................</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cerveau (mémoire durable)</strong></td>
+                        <td>Conserver durablement les connaissances</td>
+                        <td>............................................................</td>
+                    </tr>
+                </table>
+                <p style="margin-top: 4px;">Que se passerait-il si un individu avait un cerveau intact mais était privé de tous ses sens ? Déduisez la relation entre l'Unité Centrale et les périphériques.</p>
+            </div>
+        </div>
+
+        <!-- ACTIVITÉ 3 -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <span>Activité 3 : Le Schéma Fonctionnel de l'Ordinateur</span>
+                <span>Architecture Fondamentale</span>
+            </div>
+            <div class="activity-body">
+                <p>Complétez les blocs vides du schéma fonctionnel canonique de l'ordinateur :</p>
+
+                <div class="functional-scheme">
+                    <div class="scheme-row">
+                        <div class="scheme-box box-input">
+                            1. ....................................................<br>
+                            <small>(Flux Entrant / INPUT)</small>
+                        </div>
+                        <div class="arrow-right">➔</div>
+                        <div class="scheme-box box-cpu">
+                            2. UNITÉ CENTRALE<br>
+                            <small>(Traitement & Contrôle)</small>
+                        </div>
+                        <div class="arrow-right">➔</div>
+                        <div class="scheme-box box-output">
+                            3. ....................................................<br>
+                            <small>(Flux Sortant / OUTPUT)</small>
+                        </div>
+                    </div>
+                    <div class="arrow-updown">⇅ (Échange bidirectionnel)</div>
+                    <div class="scheme-box box-storage" style="width: 70%;">
+                        4. ........................................................................................................<br>
+                        <small>(Sauvegarde permanente & Relecture / Stockage E-S)</small>
+                    </div>
+                </div>
+
+                <ol>
+                    <li>Indiquez par des flèches le sens de circulation des informations entre l'utilisateur et l'Unité Centrale.</li>
+                    <li>Pourquoi la liaison vers les périphériques de stockage comporte-t-elle une double flèche (<code>⇅</code>) ?</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- ACTIVITÉ 4 -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <span>Activité 4 : Le Sens du Flux d'Information</span>
+                <span>Classification des Périphériques</span>
+            </div>
+            <div class="activity-body">
+                <p>Pour classifier un périphérique, on applique la règle absolue du <strong>sens de circulation de l'information</strong> :<br>
+                • <strong>ENTRÉE :</strong> De l'Extérieur (Homme / Capteurs) ➔ vers l'Unité Centrale.<br>
+                • <strong>SORTIE :</strong> De l'Unité Centrale ➔ vers l'Extérieur (Homme / Affichage).</p>
+
+                <p style="margin-top: 4px;">Classez ces 12 périphériques usuels : <em>Clavier, Écran standard, Souris, Imprimante, Scanner à plat, Haut-parleurs, Microphone, Vidéoprojecteur, Webcam, Casque audio, Manette de jeu, Traceur.</em></p>
+
+                <table class="grid-table" style="margin-top: 6px; margin-bottom: 0;">
+                    <tr>
+                        <th class="bg-coral-title" style="width: 50%;">Périphériques d'Entrée (Input)</th>
+                        <th class="bg-coral-title" style="width: 50%;">Périphériques de Sortie (Output)</th>
+                    </tr>
+                    <tr>
+                        <td style="vertical-align: top; line-height: 1.6;">
+                            • ......................................................................<br>
+                            • ......................................................................<br>
+                            • ......................................................................<br>
+                            • ......................................................................
+                        </td>
+                        <td style="vertical-align: top; line-height: 1.6;">
+                            • ......................................................................<br>
+                            • ......................................................................<br>
+                            • ......................................................................<br>
+                            • ......................................................................
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONTAINER 5 (PDF PAGES 7 & 8) : ACTIVITÉS (5 & 6) & RÉSUMÉ I ==================== -->
+    <div class="page-container">
+        <!-- ACTIVITÉ 5 -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <span>Activité 5 : Cas Particuliers : Équipements Mixtes et de Stockage</span>
+                <span>Analyse Réflexive</span>
+            </div>
+            <div class="activity-body">
+                <ol>
+                    <li><strong>L'Écran Tactile (Smartphone, Borne de commande) :</strong><br>
+                        - Lorsqu'il diffuse une vidéo ou affiche un texte, quel est son rôle ? (Entrée ou Sortie ?)<br>
+                        - Lorsque vous touchez l'écran avec votre doigt pour valider un bouton, quel est son rôle ?<br>
+                        - Dans quelle catégorie particulière classe-t-on cet équipement ?
+                    </li>
+                    <li style="margin-top: 6px;"><strong>La Clé USB et le Disque Dur (SSD) :</strong><br>
+                        - Quand l'ordinateur copie un film sur la clé USB, dans quel sens circulent les données ?<br>
+                        - Quand vous ouvrez ce film pour le regarder, dans quel sens circulent-elles ? Pourquoi le stockage est-il qualifié d'Entrée/Sortie ?
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- ACTIVITÉ 6 -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <span>Activité 6 : Les Connecteurs et Ports Réels de l'Unité Centrale</span>
+                <span>Investigation Matérielle</span>
+            </div>
+            <div class="activity-body">
+                <p>Observez les <strong>connecteurs réels</strong> situés à l'arrière de l'Unité Centrale (Panneau I/O de la carte mère) :</p>
+                <img src="motherboard_io_ports.png" style="max-height: 130px; border-radius: 6px; margin: 6px auto; display: block;" alt="Panneau des ports réels du PC">
+                <p style="margin-top: 6px;">Reliez chaque port réel au câble et périphérique correspondant :</p>
+                <table class="grid-table" style="margin-top: 6px; margin-bottom: 0;">
+                    <tr>
+                        <th class="bg-coral-title" style="width: 25%;">Port Réel</th>
+                        <th class="bg-coral-title" style="width: 25%;">Forme / Repère</th>
+                        <th class="bg-coral-title" style="width: 25%;">Câble adapté</th>
+                        <th class="bg-coral-title" style="width: 25%;">Périphérique relié</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Port HDMI / VGA</strong></td>
+                        <td>Trapèze / Bleu à broches</td>
+                        <td>Câble HDMI / VGA</td>
+                        <td>..........................................</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Port USB (2.0 / 3.0)</strong></td>
+                        <td>Rectangle plat (Noir / Bleu)</td>
+                        <td>Câble USB standard</td>
+                        <td>..........................................</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Port RJ45</strong></td>
+                        <td>Connecteur réseau à clip</td>
+                        <td>Câble Ethernet RJ45</td>
+                        <td>..........................................</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Prise Jack Verte</strong></td>
+                        <td>Rond 3.5 mm de couleur verte</td>
+                        <td>Câble Jack audio</td>
+                        <td>..........................................</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Prise Jack Rose</strong></td>
+                        <td>Rond 3.5 mm de couleur rose</td>
+                        <td>Câble Jack audio</td>
+                        <td>..........................................</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Prise Secteur 220V</strong></td>
+                        <td>3 grosses fiches mâles trapèze</td>
+                        <td>Câble Alimentation AC</td>
+                        <td>..........................................</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="ribbon-banner">Document 02: Résumé du cours</div>
+
+        <h3 style="color:#b91c1c; margin-bottom: 6px;">I. Qu'est-ce qu'un Ordinateur ?</h3>
+        <p style="line-height: 1.45; margin-bottom: 8px;">
+            Un <strong>ordinateur</strong> est une machine électronique programmable capable d'acquérir des données, de leur faire subir un traitement automatique à grande vitesse, et de restituer les résultats obtenus.<br>
+            • <strong>L'Unité Centrale (UC) :</strong> Le boîtier principal abritant le processeur et la mémoire, où s'effectue le <strong>traitement</strong>.<br>
+            • <strong>Les Périphériques :</strong> Les composants externes reliés à l'Unité Centrale assurant la communication avec l'homme.
+        </p>
+
+        <h3 style="color:#b91c1c; margin-top: 10px; margin-bottom: 6px;">II. Le Schéma Fonctionnel d'un Ordinateur</h3>
+        <div class="functional-scheme">
+            <div class="scheme-row">
+                <div class="scheme-box box-input">
+                    PÉRIPHÉRIQUES D'ENTRÉE<br>
+                    <small>Clavier, Souris, Scanner...</small>
+                </div>
+                <div class="arrow-right">➔</div>
+                <div class="scheme-box box-cpu">
+                    UNITÉ CENTRALE<br>
+                    <small>(Processeur + Mémoire)</small>
+                </div>
+                <div class="arrow-right">➔</div>
+                <div class="scheme-box box-output">
+                    PÉRIPHÉRIQUES DE SORTIE<br>
+                    <small>Écran, Imprimante, HP...</small>
+                </div>
+            </div>
+            <div class="arrow-updown">⇅ (Sauvegarde & Lecture)</div>
+            <div class="scheme-box box-storage" style="width: 70%;">
+                PÉRIPHÉRIQUES DE STOCKAGE & E/S<br>
+                <small>Disque Dur (SSD / HDD), Clé USB, Carte Mémoire SD</small>
+            </div>
+        </div>
+
+        <div class="formula-box">
+            Ordinateur = Unité Centrale (Traitement) + Périphériques (Communication)
+        </div>
+
+        <h3 style="color:#b91c1c; margin-top: 10px; margin-bottom: 6px;">III. Les Périphériques et leur Classification</h3>
+        <p style="line-height: 1.45; margin-bottom: 6px;">
+            Selon le <strong>sens de transmission de l'information</strong>, on distingue 3 grandes familles :<br>
+            <strong>1. Périphériques d'Entrée (Input) :</strong> Introduisent les informations vers l'UC (Ex: Clavier, Souris, Scanner, Webcam, Micro).<br>
+            <strong>2. Périphériques de Sortie (Output) :</strong> Restituent les résultats vers l'extérieur (Ex: Écran, Imprimante, Haut-parleurs, Vidéoprojecteur).
+        </p>
+    </div>
+
+    <!-- ==================== CONTAINER 6 (PDF PAGES 9 & 10) : RÉSUMÉ II & DOCUMENT 03 - ÉVALUATION ==================== -->
+    <div class="page-container">
+        <p style="line-height: 1.45; margin-bottom: 8px;">
+            <strong>3. Périphériques d'Entrée/Sortie (E/S) & Supports de Stockage :</strong> Assurent une communication bidirectionnelle.<br>
+            • <em>Périphériques E/S :</em> Écran tactile, Modem / Routeur, Casque-micro.<br>
+            • <em>Supports de Stockage :</em> Conservent durablement les données et programmes (Disque dur SSD, Clé USB, Carte SD).
+        </p>
+
+        <h3 style="color:#b91c1c; margin-top: 10px; margin-bottom: 6px;">IV. Les Connecteurs et Ports Usuels du PC</h3>
+        <table class="grid-table" style="margin-bottom: 12px;">
+            <tr>
+                <th class="bg-coral-title" style="width: 22%;">Nom du Port</th>
+                <th class="bg-coral-title" style="width: 20%;">Signal / Usage</th>
+                <th class="bg-coral-title" style="width: 30%;">Périphériques raccordés</th>
+                <th class="bg-coral-title" style="width: 28%;">Caractéristiques clés</th>
+            </tr>
+            <tr>
+                <td><strong>HDMI / VGA</strong></td>
+                <td>Vidéo / Audio numérique</td>
+                <td>Écran moniteur, Vidéoprojecteur</td>
+                <td>HDMI transporte image + son ; VGA image analogique.</td>
+            </tr>
+            <tr>
+                <td><strong>USB (2.0 / 3.0)</strong></td>
+                <td>Données universelles</td>
+                <td>Clavier, Souris, Clé USB, Imprimante</td>
+                <td>Standard universel ; USB 3.0 repéré par sa couleur bleue.</td>
+            </tr>
+            <tr>
+                <td><strong>RJ45 (Ethernet)</strong></td>
+                <td>Réseau local & Internet</td>
+                <td>Routeur, Câble réseau de la salle</td>
+                <td>Prise avec languette de verrouillage plastique.</td>
+            </tr>
+            <tr>
+                <td><strong>Audio Jack 3.5mm</strong></td>
+                <td>Signaux analogiques</td>
+                <td>Vert = Casque / HP (Sortie) ; Rose = Micro (Entrée)</td>
+                <td>Code couleur normalisé mondialement.</td>
+            </tr>
+            <tr>
+                <td><strong>Alimentation Secteur</strong></td>
+                <td>Énergie électrique (220V)</td>
+                <td>Prise murale vers bloc d'alimentation</td>
+                <td>Alimente toute la tour en énergie électrique.</td>
+            </tr>
+        </table>
+
+        <div class="ribbon-banner">Document 03: Activités d'évaluation</div>
+
+        <!-- EVALUATION 1 -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <span>Évaluation 1 : Le Défi Numérique « Câblage & Schéma Interactif »</span>
+                <span>Laboratoire PC</span>
+            </div>
+            <div class="activity-body">
+                <p>Sur votre poste informatique élève, ouvrez le portail local <code>tp/index.html</code> et réalisez les deux défis :</p>
+                <ul style="margin-left: 20px; line-height: 1.5;">
+                    <li><strong>Épreuve A (Schéma Fonctionnel) :</strong> Glissez-déposez les périphériques dans leurs cases exactes du schéma (Entrée, Sortie, Stockage, PE/PS). Objectif : score supérieur à 12/15 pour décrocher le podium 3D !</li>
+                    <li><strong>Épreuve B (Simulateur Câblage Réel) :</strong> Sur le simulateur style Packet Tracer (<code>simulateur_cablage_pc.html</code>), reliez les 8 câbles réels aux ports macro de la carte mère. Obtenez le démarrage Windows 11 sans incident BOOM !</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- EVALUATION 2 -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <span>Évaluation 2 : Étude de Cas de Transfert (La Borne Interactive de Commande)</span>
+                <span>Évaluation Formative</span>
+            </div>
+            <div class="activity-body">
+                <p>Dans une gare ONCF ou un restaurant, les clients utilisent une <strong>borne tactile autonome</strong> comportant :<br>
+                <em>1. Grand écran tactile • 2. Lecteur de carte bancaire (NFC) • 3. Haut-parleur • 4. Imprimante thermique de tickets • 5. Disque dur SSD interne • 6. Lecteur de QR Code.</em></p>
+                
+                <table class="grid-table" style="margin-top: 6px; margin-bottom: 6px;">
+                    <tr>
+                        <th class="bg-coral-title" style="width: 35%;">Composant de la Borne</th>
+                        <th class="bg-coral-title" style="width: 35%;">Sens du flux d'information</th>
+                        <th class="bg-coral-title" style="width: 30%;">Catégorie retenue</th>
+                    </tr>
+                    <tr>
+                        <td>Grand écran tactile</td>
+                        <td>Extérieur 🔁 Unité Centrale</td>
+                        <td style="text-align: center; font-weight: bold;">Entrée / Sortie</td>
+                    </tr>
+                    <tr>
+                        <td>Lecteur de carte bancaire NFC</td>
+                        <td>Carte du client ➔ Unité Centrale</td>
+                        <td style="text-align: center; font-weight: bold;">Entrée</td>
+                    </tr>
+                    <tr>
+                        <td>Haut-parleur de bip sonore</td>
+                        <td>Unité Centrale ➔ Oreille du client</td>
+                        <td style="text-align: center; font-weight: bold;">Sortie</td>
+                    </tr>
+                    <tr>
+                        <td>Imprimante thermique de tickets</td>
+                        <td>Unité Centrale ➔ Ticket papier</td>
+                        <td style="text-align: center; font-weight: bold;">Sortie</td>
+                    </tr>
+                    <tr>
+                        <td>Disque dur SSD interne</td>
+                        <td>Sauvegarde des ventes 🔁 Relecture</td>
+                        <td style="text-align: center; font-weight: bold;">Stockage (E/S)</td>
+                    </tr>
+                    <tr>
+                        <td>Lecteur optique de QR Code</td>
+                        <td>Ticket smartphone ➔ Unité Centrale</td>
+                        <td style="text-align: center; font-weight: bold;">Entrée</td>
+                    </tr>
+                </table>
+                <p>Expliquez pourquoi cette borne constitue un véritable <strong>Système Informatique</strong> autonome complet.</p>
+            </div>
+        </div>
+
+        <!-- GRILLE CRITÉRIÉE -->
+        <table class="grid-table" style="margin-top: 8px;">
+            <tr>
+                <th class="bg-coral-title" colspan="4">Grille d'Évaluation Critériée (Conforme Inspection Pédagogique)</th>
+            </tr>
+            <tr>
+                <th class="bg-coral-label" style="width: 25%;">Critère</th>
+                <th class="bg-coral-label" style="width: 35%;">Indicateurs de Maîtrise</th>
+                <th class="bg-coral-label" style="width: 15%;">Seuil</th>
+                <th class="bg-coral-label" style="width: 25%;">Remédiation prévue</th>
+            </tr>
+            <tr>
+                <td><strong>C1 : Schéma fonctionnel</strong></td>
+                <td>Replace correctement les blocs (Entrée, UC, Sortie, Stockage) et les flèches.</td>
+                <td style="text-align: center; font-weight: bold;">4/4 blocs</td>
+                <td>Rappeler la chaîne logique : entrée ➔ traitement ➔ sortie.</td>
+            </tr>
+            <tr>
+                <td><strong>C2 : Sens de l'information</strong></td>
+                <td>Distingue sans hésitation l'entrée de la sortie sur 10 cas usuels.</td>
+                <td style="text-align: center; font-weight: bold;">≥ 8/10</td>
+                <td>Poser la question : « L'humain donne ou reçoit l'information ? »</td>
+            </tr>
+            <tr>
+                <td><strong>C3 : Connectique & Câblage</strong></td>
+                <td>Associe les connecteurs réels aux bons ports sans incident électrique.</td>
+                <td style="text-align: center; font-weight: bold;">8/8 câbles</td>
+                <td>Repérer les détrompeurs visuels et codes couleurs.</td>
+            </tr>
+            <tr>
+                <td><strong>C4 : Vision systémique</strong></td>
+                <td>Décompose un système complexe autonome en ses sous-ensembles.</td>
+                <td style="text-align: center; font-weight: bold;">Étude réussie</td>
+                <td>Parallèle avec un PC de bureau logé dans un boîtier sécurisé.</td>
+            </tr>
+        </table>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Séquence 3 — Choisir le bon graphique</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../assets/m2.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+<main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
+<script>
+function O(pic,label,sub,ok,why){return {pic:pic,label:label,sub:sub,ok:ok,why:why}}
+M2.pick({
+  mount:'#m2-app', back:'index.html', pass:5,
+  title:'Quel graphique pour quelles données ?',
+  intro:'Un graphique doit raconter les données. 6 situations pour choisir le type adapté, comme dans l\'onglet Insertion d\'Excel.',
+  items:[
+    {q:'Tu suis la température moyenne chaque mois, de janvier à décembre.',
+     hint:'Les données forment une suite dans le temps : on cherche une tendance.',
+     options:[O('🥧','Camembert','Parts d\'un tout',false,'Un camembert montre des parts à un instant donné, pas une évolution.'),
+              O('📈','Graphique en courbes','Suite dans le temps',true,'Les courbes relient les points dans l\'ordre chronologique : parfait pour voir la tendance.'),
+              O('🔵','Nuage de points','Lien entre 2 variables',false,'Le nuage cherche une relation entre deux grandeurs, pas une suites de dates.'),
+              O('📊','Colonnes','Comparer des catégories',false,'Les colonnes comparent des valeurs, mais ne montrent pas aussi bien la continuité temporelle.')]},
+    {q:'Le budget du lycée est réparti en 4 postes qui totalisent 100 %.',
+     hint:'L\'essentiel est de montrer la part de chaque poste dans le total.',
+     options:[O('🥧','Camembert','Parts d\'un tout',true,'Le camembert représente visuellement la proportion de chaque poste dans le budget total.'),
+              O('📈','Courbes','Évolution',false,'Il n\'y a pas d\'évolution ici, seulement une répartition à un moment donné.'),
+              O('📉','Barres horizontales','Classement',false,'Les barres classent des valeurs ; elles ne montrent pas la notion de « part du total ».'),
+              O('🔵','Nuage de points','Corrélation',false,'Aucune relation entre deux variables n\'est recherchée.')]},
+    {q:'Tu compares les ventes de 3 produits pendant le même mois.',
+     hint:'Catégories courtes + valeurs à comparer : le grand classique.',
+     options:[O('🔵','Nuage de points','Corrélation',false,'Le nuage de points ne compare pas des catégories.'),
+              O('📉','Barres horizontales','Libellés très longs',false,'Ils ne sont pas nécessaires ici : les noms de produits sont courts.'),
+              O('📊','Histogramme / colonnes','Comparaison de catégories',true,'Les colonnes permettent de comparer immédiatement les hauteurs des 3 ventes.'),
+              O('🥧','Camembert','Parts de 100 %',false,'Les ventes ne sont pas forcément un total de 100 %.')]},
+    {q:'Tu cherches à voir si la taille et le poids des élèves sont liés.',
+     hint:'Deux grandeurs numériques mesurées pour chaque élève.',
+     options:[O('🔵','Nuage de points','Lien entre 2 variables',true,'Chaque point = un élève (taille en X, poids en Y). La forme du nuage révèle la corrélation.'),
+              O('🥧','Camembert','Répartition',false,'Les tailles et les poids ne sont pas des parts d\'un même total.'),
+              O('📈','Courbes','Série chronologique',false,'Il n\'y a pas d\'ordre temporel dans cette étude.'),
+              O('📊','Colonnes','Comparaison',false,'Les colonnes ne montrent pas la relation entre deux mesures continues.')]},
+    {q:'Tu veux classer 5 clubs scolaires avec des noms très longs selon leur nombre d\'adhérents.',
+     hint:'Les libellés sont longs : mieux vaut les lire horizontalement.',
+     options:[O('📈','Courbes','Tendance',false,'Les clubs ne forment pas une série dans le temps.'),
+              O('📉','Barres horizontales','Classement, libellés longs',true,'Les barres horizontales laissent la place d\'écrire les noms complets et classent visuellement.'),
+              O('🥧','Camembert','Parts du total',false,'On veut un classement, pas une répartition en pourcentages.'),
+              O('🔵','Nuage de points','Corrélation',false,'Une seule mesure par club : pas de corrélation possible.')]},
+    {q:'Tu observes le stock d\'un produit semaine après semaine pendant 6 semaines.',
+     hint:'Une mesure répétée régulièrement dans le temps.',
+     options:[O('📊','Colonnes','Comparer des catégories',false,'Possible, mais les courbes montrent mieux la continuité et la tendance du stock.'),
+              O('🥧','Camembert','Parts d\'un tout',false,'Le stock n\'est pas une répartition en pourcentages.'),
+              O('📈','Courbes','Évolution dans le temps',true,'Les courbes mettent en évidence la baisse ou la hausse du stock au fil des semaines.'),
+              O('🔵','Nuage de points','Corrélation',false,'On ne cherche pas de lien entre deux grandeurs.')]}
+  ]
+});
+</script>
+</body>
+</html>

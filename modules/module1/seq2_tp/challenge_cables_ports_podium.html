@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenge Câbles, Connecteurs & Ports PC - Le Podium</title>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --border-color: #1e293b;
+      --border-accent: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.14) 0%, transparent 40%),
+        linear-gradient(180deg, #050a14 0%, #0a1122 100%);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Header Nav */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 2rem;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .logo-icon {
+      font-size: 1.8rem;
+      filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.6));
+    }
+
+    .logo-text h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-icon {
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: var(--text-main);
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      background: #334155;
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    /* Main Container & Screens */
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       SCREEN 1: SETUP (LOBBY)
+       ========================================================= */
+    .setup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.5rem;
+      padding: 2.25rem 2.5rem;
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .setup-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .setup-badge {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: var(--accent-cyan);
+      padding: 0.3rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .setup-title {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+    }
+
+    .setup-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .config-section {
+      margin-bottom: 1.75rem;
+    }
+
+    .config-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Mode Selector Buttons */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .mode-btn {
+      background: #111a2e;
+      border: 2px solid var(--border-accent);
+      border-radius: 1rem;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mode-btn .icon {
+      font-size: 1.75rem;
+    }
+
+    .mode-btn .title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .mode-btn .subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .mode-btn:hover {
+      border-color: var(--accent-cyan);
+      background: #162238;
+      transform: translateY(-2px);
+    }
+
+    .mode-btn.active {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.1);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+    }
+
+    /* Player Inputs Grid */
+    .players-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      border-radius: 0.85rem;
+      padding: 0.65rem 1rem;
+    }
+
+    .player-avatar {
+      font-size: 1.6rem;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1e293b;
+      border-radius: 0.6rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .player-avatar:hover {
+      transform: scale(1.1);
+    }
+
+    .player-input-wrap {
+      flex: 1;
+    }
+
+    .player-input-wrap label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .player-input-wrap input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    /* Options Grid (Question count & Timer) */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .select-pills {
+      display: flex;
+      gap: 0.5rem;
+      background: #111a2e;
+      padding: 0.35rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-accent);
+    }
+
+    .pill-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.5rem 0.4rem;
+      border-radius: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn:hover {
+      color: #fff;
+    }
+
+    .pill-btn.active {
+      background: var(--accent-cyan);
+      color: #070d19;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn-start {
+      width: 100%;
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+      color: #fff;
+      border: none;
+      border-radius: 0.85rem;
+      padding: 1.05rem;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px -5px rgba(6, 182, 212, 0.6);
+      filter: brightness(1.1);
+    }
+
+    /* =========================================================
+       SCREEN 2: TURN TRANSITION
+       ========================================================= */
+    .turn-intro-card {
+      max-width: 580px;
+      margin: 0 auto;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1.5rem;
+      padding: 2.75rem 2rem;
+      box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
+    }
+
+    .turn-avatar-huge {
+      font-size: 4.8rem;
+      margin-bottom: 0.8rem;
+      display: inline-block;
+      animation: floatAvatar 2s ease-in-out infinite;
+    }
+
+    @keyframes floatAvatar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .turn-player-name {
+      font-size: 2.2rem;
+      font-weight: 900;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .turn-info-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      padding: 0.45rem 1.1rem;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .btn-launch-turn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: none;
+      border-radius: 0.85rem;
+      padding: 1.05rem 2.5rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+      transition: all 0.2s;
+    }
+
+    .btn-launch-turn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px -5px rgba(16, 185, 129, 0.6);
+    }
+
+    /* =========================================================
+       SCREEN 3: GAMEPLAY (QUIZ FAST ARCADE)
+       ========================================================= */
+    .game-container {
+      max-width: 880px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .game-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1rem;
+      padding: 0.75rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .current-player-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .player-avatar-small {
+      font-size: 1.4rem;
+    }
+
+    .game-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .progress-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #1e293b;
+      transition: all 0.2s;
+    }
+
+    .progress-dot.done { background: var(--accent-cyan); }
+    .progress-dot.current { background: #fff; transform: scale(1.3); box-shadow: 0 0 8px #fff; }
+
+    .stealth-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #94a3b8;
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      padding: 0.35rem 0.8rem;
+      border-radius: 9999px;
+    }
+
+    /* Timer Bar */
+    .timer-container {
+      background: #0b1222;
+      border-radius: 9999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      position: relative;
+      border: 1px solid var(--border-color);
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      transition: width 0.1s linear;
+    }
+
+    .timer-bar.warning {
+      background: linear-gradient(90deg, #f59e0b, #f97316);
+    }
+
+    .timer-bar.critical {
+      background: linear-gradient(90deg, #f43f5e, #dc2626);
+      animation: pulseBar 0.5s infinite;
+    }
+
+    @keyframes pulseBar {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Question Main Box */
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      box-shadow: 0 15px 35px -10px rgba(0,0,0,0.6);
+    }
+
+    .timer-numeric {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.5rem;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .timer-numeric.urgent {
+      color: var(--accent-rose);
+      animation: shake 0.3s infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    .question-badge {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #c084fc;
+      padding: 0.25rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.6rem;
+    }
+
+    /* Image Display Frame */
+    .image-frame {
+      width: 100%;
+      max-width: 440px;
+      height: 250px;
+      background: #050a14;
+      border: 2px solid var(--border-accent);
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+      position: relative;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.8);
+    }
+
+    .question-image {
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.85));
+      transition: transform 0.25s ease;
+    }
+
+    .question-prompt {
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      color: #fff;
+      line-height: 1.4;
+      max-width: 700px;
+    }
+
+    /* 4 Choices Grid */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    .choice-btn {
+      background: #111a2e;
+      border: 2px solid var(--border-accent);
+      border-radius: 0.85rem;
+      padding: 1.05rem 1.2rem;
+      color: #fff;
+      font-size: 1.02rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .choice-key {
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+      font-weight: 900;
+      width: 32px;
+      height: 32px;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .choice-text {
+      flex: 1;
+    }
+
+    .choice-btn:hover {
+      background: #162442;
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.25);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Selected animation in stealth mode */
+    .choice-btn.selected-stealth {
+      background: #1e293b !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4) !important;
+    }
+
+    /* =========================================================
+       SCREEN 4: PODIUM & REVIEW
+       ========================================================= */
+    .podium-container {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+      width: 100%;
+    }
+
+    .podium-header {
+      margin-bottom: 2rem;
+    }
+
+    .podium-title {
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .podium-subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* 3D Olympic Podium Pedestals */
+    .podium-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 1.25rem;
+      min-height: 320px;
+      margin-bottom: 2.5rem;
+      padding: 0 1rem;
+    }
+
+    .podium-place {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      max-width: 220px;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .podium-winner-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      animation: popIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .crown-icon {
+      font-size: 2.2rem;
+      margin-bottom: -0.5rem;
+      filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.8));
+      animation: bounceCrown 1.5s infinite;
+    }
+
+    @keyframes bounceCrown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .podium-avatar {
+      font-size: 3.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .podium-name {
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #fff;
+      margin-bottom: 0.2rem;
+    }
+
+    .podium-score {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+    }
+
+    .pedestal {
+      width: 100%;
+      border-radius: 1rem 1rem 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 1rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 2px solid transparent;
+      position: relative;
+    }
+
+    .pedestal-rank {
+      font-size: 2.5rem;
+      font-weight: 900;
+    }
+
+    .pedestal-rank-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Pedestal 1 (Gold) */
+    .place-1 .pedestal {
+      height: 190px;
+      background: linear-gradient(180deg, #d97706 0%, #b45309 40%, #78350f 100%);
+      border-color: #fbbf24;
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.45);
+      order: 2;
+    }
+    .place-1 .pedestal-rank { color: #fef08a; text-shadow: 0 0 15px #fbbf24; }
+    .place-1 .pedestal-rank-label { color: #fef08a; }
+
+    /* Pedestal 2 (Silver) */
+    .place-2 .pedestal {
+      height: 145px;
+      background: linear-gradient(180deg, #475569 0%, #334155 40%, #1e293b 100%);
+      border-color: #94a3b8;
+      box-shadow: 0 0 20px rgba(148, 163, 184, 0.25);
+      order: 1;
+    }
+    .place-2 .pedestal-rank { color: #f1f5f9; }
+    .place-2 .pedestal-rank-label { color: #cbd5e1; }
+
+    /* Pedestal 3 (Bronze) */
+    .place-3 .pedestal {
+      height: 115px;
+      background: linear-gradient(180deg, #7c2d12 0%, #5b21b6 40%, #1e1b4b 100%);
+      border-color: #f97316;
+      box-shadow: 0 0 20px rgba(249, 115, 22, 0.2);
+      order: 3;
+    }
+    .place-3 .pedestal-rank { color: #fed7aa; }
+    .place-3 .pedestal-rank-label { color: #fed7aa; }
+
+    /* Action Buttons Bar */
+    .podium-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: #fff;
+      padding: 0.85rem 1.6rem;
+      border-radius: 0.85rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #334155;
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+    }
+
+    .btn-action-primary {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      border: none;
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35);
+    }
+
+    .btn-action-primary:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 8px 25px rgba(6, 182, 212, 0.5);
+    }
+
+    /* Dépouillement & Review Table */
+    .review-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      text-align: left;
+      margin-top: 1rem;
+    }
+
+    .review-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .review-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-accent);
+      padding-bottom: 0.75rem;
+    }
+
+    .review-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .review-tab-btn:hover { color: #fff; background: #1e293b; }
+    .review-tab-btn.active { background: var(--accent-cyan); color: #070d19; font-weight: 900; }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .review-item {
+      background: #111a2e;
+      border: 1px solid var(--border-accent);
+      border-radius: 0.85rem;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .review-item.correct { border-left: 5px solid var(--accent-emerald); }
+    .review-item.wrong { border-left: 5px solid var(--accent-rose); }
+
+    .review-thumb {
+      width: 65px;
+      height: 50px;
+      background: #050a14;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .review-thumb img {
+      max-width: 90%;
+      max-height: 90%;
+      object-fit: contain;
+    }
+
+    .review-details {
+      flex: 1;
+    }
+
+    .review-q-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .review-answers-row {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+    }
+
+    .answer-tag {
+      padding: 0.15rem 0.5rem;
+      border-radius: 0.35rem;
+      font-weight: 700;
+    }
+
+    .answer-tag.user-good { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .answer-tag.user-bad { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+    .answer-tag.correct-sol { background: rgba(6, 182, 212, 0.2); color: #38bdf8; }
+
+    /* =========================================================
+       MODAL: FICHE MÉMO CONNECTIVITÉ
+       ========================================================= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 2px solid var(--accent-cyan);
+      border-radius: 1.5rem;
+      max-width: 950px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.5rem;
+      background: #1e293b;
+      border: 1px solid var(--border-accent);
+      color: #fff;
+      font-size: 1.4rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: var(--accent-rose);
+      transform: scale(1.1);
+    }
+
+    .memo-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .memo-table th, .memo-table td {
+      border: 1px solid var(--border-accent);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .memo-table th {
+      background: #111a2e;
+      color: var(--accent-cyan);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+
+    .memo-img-cell {
+      width: 100px;
+      text-align: center;
+    }
+
+    .memo-img-cell img {
+      max-width: 80px;
+      max-height: 50px;
+      border-radius: 4px;
+      object-fit: contain;
+    }
+
+    @media (max-width: 768px) {
+      .choices-grid { grid-template-columns: 1fr; }
+      .mode-selector { grid-template-columns: 1fr; }
+      .options-grid { grid-template-columns: 1fr; }
+      .podium-stage { gap: 0.5rem; }
+    }
+  </style>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<script src="../../../assets/shell.js"></script>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-container" onclick="game.showScreen('screen-setup')">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text">
+        <h1>Connectivité & Ports PC</h1>
+        <p>Challenge Électronique & Câblage</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="game.toggleSound()" id="sound-btn">
+        <span id="sound-icon">🔊</span> Son
+      </button>
+      <button class="btn-icon" onclick="game.openMemoModal()">
+        <span>📋</span> Fiche Mémo
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main>
+
+    <!-- ==================== SCREEN 1: SETUP (LOBBY) ==================== -->
+    <div id="screen-setup" class="screen active">
+      <div class="setup-card">
+        <div class="setup-header">
+          <div class="setup-badge">🎮 Mode Compétition en Classe</div>
+          <h2 class="setup-title">Défi Ports & Câbles PC</h2>
+          <p class="setup-desc">
+            Testez vos connaissances sur les 7 ports et câbles fondamentaux : HDMI, VGA, DVI, DisplayPort, RJ45, USB (Type-A) et Audio Jack (3,5 mm). Relevez le défi à tour de rôle et hissez-vous sur le podium olympique !
+          </p>
+        </div>
+
+        <!-- Mode de jeu -->
+        <div class="config-section">
+          <div class="config-label"><span>👥</span> Nombre de Joueurs</div>
+          <div class="mode-selector">
+            <div class="mode-btn active" data-mode="1" onclick="game.setMode(1)">
+              <div class="icon">👤</div>
+              <div class="title">Solo</div>
+              <div class="subtitle">1 Élève (Entraînement)</div>
+            </div>
+            <div class="mode-btn" data-mode="2" onclick="game.setMode(2)">
+              <div class="icon">⚔️</div>
+              <div class="title">Duo</div>
+              <div class="subtitle">2 Élèves (Face-à-face)</div>
+            </div>
+            <div class="mode-btn" data-mode="3" onclick="game.setMode(3)">
+              <div class="icon">🏆</div>
+              <div class="title">Trio</div>
+              <div class="subtitle">3 Élèves (Tournoi)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Joueurs Inputs -->
+        <div class="config-section">
+          <div class="config-label"><span>✏️</span> Noms des Participants</div>
+          <div class="players-grid" id="players-input-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Options Questions & Timer -->
+        <div class="config-section">
+          <div class="options-grid">
+            <div>
+              <div class="config-label"><span>🔢</span> Questions par Joueur</div>
+              <div class="select-pills" id="q-count-pills">
+                <button class="pill-btn" onclick="game.setQuestionCount(8)">8 Q</button>
+                <button class="pill-btn active" onclick="game.setQuestionCount(12)">12 Q</button>
+                <button class="pill-btn" onclick="game.setQuestionCount(16)">16 Q</button>
+              </div>
+            </div>
+            <div>
+              <div class="config-label"><span>⏱️</span> Chronomètre</div>
+              <div class="select-pills" id="timer-pills">
+                <button class="pill-btn" onclick="game.setTimerDuration(10)">10s (Fast)</button>
+                <button class="pill-btn active" onclick="game.setTimerDuration(15)">15s</button>
+                <button class="pill-btn" onclick="game.setTimerDuration(0)">Infini</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-start" onclick="game.startGame()">
+          <span>⚡ Lancer le Défi</span> ➔
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: TURN TRANSITION ==================== -->
+    <div id="screen-turn" class="screen">
+      <div class="turn-intro-card">
+        <div class="turn-avatar-huge" id="turn-avatar">🧑‍💻</div>
+        <h2 class="turn-player-name" id="turn-name">Joueur 1</h2>
+        <div class="turn-info-pill">
+          <span>🎯 Prépare-toi !</span> • <span id="turn-q-info">12 questions aléatoires</span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.5;">
+          Les réponses restent secrètes pendant ton tour.<br>
+          Donne ton maximum pour te hisser à la 1ère place du podium !
+        </p>
+        <button class="btn-launch-turn" onclick="game.startPlayerRound()">
+          <span>🚀 Commencer mon tour</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 3: GAMEPLAY QUIZ ==================== -->
+    <div id="screen-game" class="screen">
+      <div class="game-container">
+        
+        <!-- Top status bar -->
+        <div class="game-top-bar">
+          <div class="current-player-pill">
+            <span class="player-avatar-small" id="game-player-avatar">🧑‍💻</span>
+            <span id="game-player-name">Joueur</span>
+          </div>
+          <div class="game-progress-wrap">
+            <div class="progress-text" id="game-q-counter">Question 1 / 12</div>
+            <div class="progress-dots" id="game-progress-dots"></div>
+          </div>
+          <div class="stealth-status-pill">
+            <span>🔒 Mode Suspense</span>
+          </div>
+        </div>
+
+        <!-- Timer bar -->
+        <div class="timer-container" id="timer-wrap">
+          <div class="timer-bar" id="timer-bar"></div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-card">
+          <div class="timer-numeric" id="timer-numeric">
+            <span>⏱️</span> <span id="timer-sec">15</span>s
+          </div>
+
+          <div class="question-badge" id="question-category">Connecteur & Câble</div>
+
+          <!-- Image Frame -->
+          <div class="image-frame">
+            <img id="question-img" class="question-image" src="" alt="Illustration Question">
+          </div>
+
+          <!-- Question Prompt -->
+          <h3 class="question-prompt" id="question-text">
+            Quel est le nom de ce connecteur ?
+          </h3>
+
+          <!-- 4 Choices -->
+          <div class="choices-grid" id="choices-grid">
+            <button class="choice-btn" onclick="game.selectChoice(0)">
+              <div class="choice-key">A</div>
+              <div class="choice-text" id="choice-0">Choix A</div>
+            </button>
+            <button class="choice-btn" onclick="game.selectChoice(1)">
+              <div class="choice-key">B</div>
+              <div class="choice-text" id="choice-1">Choix B</div>
+            </button>
+            <button class="choice-btn" onclick="game.selectChoice(2)">
+              <div class="choice-key">C</div>
+              <div class="choice-text" id="choice-2">Choix C</div>
+            </button>
+            <button class="choice-btn" onclick="game.selectChoice(3)">
+              <div class="choice-key">D</div>
+              <div class="choice-text" id="choice-3">Choix D</div>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 4: PODIUM & REVIEW ==================== -->
+    <div id="screen-podium" class="screen">
+      <div class="podium-container">
+        
+        <div class="podium-header">
+          <div class="setup-badge">🏆 Cérémonie des Médailles</div>
+          <h2 class="podium-title">Podium Olympique des Ports & Câbles</h2>
+          <p class="podium-subtitle">Félicitations à tous les participants ! Voici le classement final :</p>
+        </div>
+
+        <!-- 3D Pedestals Stage -->
+        <div class="podium-stage" id="podium-stage">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Action buttons -->
+        <div class="podium-actions">
+          <button class="btn-action btn-action-primary" onclick="game.restart()">
+            <span>🔄 Rejouer une Partie</span>
+          </button>
+          <button class="btn-action" onclick="game.openMemoModal()">
+            <span>📋 Consulter la Fiche Mémo</span>
+          </button>
+          <button class="btn-action" onclick="window.print()">
+            <span>🖨️ Imprimer les Résultats</span>
+          </button>
+        </div>
+
+        <!-- Review Section (Dépouillement sans spoiler) -->
+        <div class="review-section">
+          <h3 class="review-title"><span>🔍</span> Dépouillement Détaillé des Réponses</h3>
+          <div class="review-tabs" id="review-player-tabs">
+            <!-- Tabs per player -->
+          </div>
+          <div class="review-list" id="review-list">
+            <!-- Items of selected player -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== MODAL: FICHE MÉMO ==================== -->
+  <div class="modal-overlay" id="memo-modal" onclick="if(event.target===this) game.closeMemoModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="game.closeMemoModal()">✖</button>
+      <div class="setup-badge">📘 Référence Officielle de Cours</div>
+      <h2 style="font-size: 1.6rem; font-weight: 900; margin-top: 0.3rem;">Tableau des Câbles & Ports Usuels</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem;">
+        Guide visuel des connecteurs et des orifices de l'unité centrale :
+      </p>
+
+      <table class="memo-table">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Utilisation / Rôle</th>
+            <th class="memo-img-cell">Câble</th>
+            <th class="memo-img-cell">Port PC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>HDMI</strong></td>
+            <td>Écran haute définition, vidéoprojecteur, télévision (signal vidéo HD + audio numérique simultanés)</td>
+            <td class="memo-img-cell"><img src="images_cables_ports/cable_hdmi.png" alt="HDMI"></td>
+            <td class="memo-img-cell"><img src="images_cables_ports/port_hdmi.png" alt="Port HDMI"></td>
+          </tr>
+          <tr>
+            <td><strong>DisplayPort</strong></td>
+            <td>Écran haute résolution et haut rafraîchissement (vidéo + audio haute vitesse, bouton pressoir de verrouillage)</td>
+            <td class="memo-img-cell"><img src="images_cables_ports/cable_displayport.png" alt="DisplayPort"></td>
+            <td class="memo-img-cell"><img src="images_cables_ports/port_displayport.png" alt="Port DisplayPort"></td>
+          </tr>
+          <tr>
+            <td><strong>DVI</strong></td>
+            <td>Écran d'ordinateur (signal vidéo numérique haute fidélité sans audio, connecteur blanc vissé)</td>
+            <td class="memo-img-cell"><img src="images_cables_ports/cable_dvi.png" alt="DVI"></td>
+            <td class="memo-img-cell"><img src="images_cables_ports/port_dvi.png" alt="Port DVI"></td>
+          </tr>
+          <tr>
+            <td><strong>VGA</strong></td>
+            <td>Vidéoprojecteur et écrans classiques (signal vidéo analogique bleu à 15 broches et vis de serrage)</td>
+            <td class="memo-img-cell"><img src="images_cables_ports/cable_vga.png" alt="VGA"></td>
+            <td class="memo-img-cell"><img src="images_cables_ports/port_vga.png" alt="Port VGA"></td>
+          </tr>
+          <tr>
+            <td><strong>USB (Type-A standard)</strong></td>
+            <td>Standard universel de données et alimentation 5V (souris, clavier, clé USB, imprimante)</td>
+            <td class="memo-img-cell"><img src="images_cables_ports/cable_usb2.png" alt="USB Type-A"></td>
+            <td class="memo-img-cell"><img src="images_cables_ports/port_usb2.png" alt="Port USB Type-A"></td>
+          </tr>
+          <tr>
+            <td><strong>Ethernet (RJ45)</strong></td>
+            <td>Connexion réseau filaire locale (LAN) et accès Internet / Box (languette de verrouillage)</td>
+            <td class="memo-img-cell"><img src="images_cables_ports/cable_ethernet.png" alt="Ethernet RJ45"></td>
+            <td class="memo-img-cell"><img src="images_cables_ports/port_ethernet.png" alt="Port RJ45"></td>
+          </tr>
+          <tr>
+            <td><strong>Audio Jack (3,5 mm)</strong></td>
+            <td>Sortie son casque / haut-parleurs (prise verte) et entrée microphone (prise rose)</td>
+            <td class="memo-img-cell"><img src="images_cables_ports/cable_jack.png" alt="Jack"></td>
+            <td class="memo-img-cell"><img src="images_cables_ports/port_jack.png" alt="Port Jack"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- JavaScript Audio & Game Logic -->
+  <script>
+    /* =========================================================
+       AUDIO SYNTHESIZER (Web Audio API)
+       ========================================================= */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playClick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(720, this.ctx.currentTime + 0.06);
+        gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.06);
+      }
+      playTick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.04);
+      }
+      playUrgentTick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(880, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.05);
+      }
+      playFanfare() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [261.6, 329.6, 392.0, 523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.1);
+          gain.gain.setValueAtTime(0.2, this.ctx.currentTime + i * 0.1);
+          gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.1 + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + i * 0.1);
+          osc.stop(this.ctx.currentTime + i * 0.1 + 0.45);
+        });
+      }
+    }
+
+    /* =========================================================
+       BANQUE OFFICIELLE DE QUESTIONS (32 QUESTIONS)
+       ========================================================= */
+    const QUESTION_BANK = [
+      // --- THÈME 1 : IDENTIFICATION DU NOM (VISUEL -> NOM) ---
+      {
+        id: "nom_cable_hdmi",
+        category: "Nom du Câble",
+        img: "images_cables_ports/cable_hdmi.png",
+        text: "Quel est le nom de ce connecteur vidéo et audio numérique très répandu ?",
+        choices: ["Câble HDMI", "Câble VGA", "Câble DVI", "Câble RJ45"],
+        correct: 0,
+        explanation: "Le connecteur HDMI est une fiche métallique plate trapézoïdale transmettant à la fois l'image HD et le son numérique."
+      },
+      {
+        id: "nom_port_hdmi",
+        category: "Nom du Port",
+        img: "images_cables_ports/port_hdmi.png",
+        text: "Quel est ce port femelle trapézoïdal présent à l'arrière du PC ou sur la carte graphique ?",
+        choices: ["Port HDMI", "Port DisplayPort", "Port USB", "Port VGA"],
+        correct: 0,
+        explanation: "C'est un port HDMI femelle, reconnaissable à sa forme trapézoïdale asymétrique caractéristique."
+      },
+      {
+        id: "nom_cable_vga",
+        category: "Nom du Câble",
+        img: "images_cables_ports/cable_vga.png",
+        text: "Quel est ce connecteur vidéo bleu muni de 15 broches métalliques et de deux vis latérales ?",
+        choices: ["Câble VGA", "Câble DVI", "Câble HDMI", "Câble DisplayPort"],
+        correct: 0,
+        explanation: "Le câble VGA (D-Sub 15 broches) est le standard vidéo analogique historique, traditionnellement de couleur bleue."
+      },
+      {
+        id: "nom_port_vga",
+        category: "Nom du Port",
+        img: "images_cables_ports/port_vga.png",
+        text: "Quel est ce port femelle bleu percé de 15 orifices répartis sur trois rangées ?",
+        choices: ["Port VGA", "Port DVI", "Port RJ45", "Port Série"],
+        correct: 0,
+        explanation: "Le port VGA femelle comporte 15 trous (3 rangées de 5) pour recevoir le signal vidéo analogique d'un écran."
+      },
+      {
+        id: "nom_cable_dvi",
+        category: "Nom du Câble",
+        img: "images_cables_ports/cable_dvi.png",
+        text: "Quel est ce large connecteur vidéo muni de nombreuses broches rectangulaires et de vis de maintien ?",
+        choices: ["Câble DVI", "Câble VGA", "Câble DisplayPort", "Câble HDMI"],
+        correct: 0,
+        explanation: "Le câble DVI (Digital Visual Interface) est reconnaissable à son connecteur rectangulaire imposant et ses vis de serrage."
+      },
+      {
+        id: "nom_port_dvi",
+        category: "Nom du Port",
+        img: "images_cables_ports/port_dvi.png",
+        text: "Quel est ce port vidéo femelle blanc et large doté de pas de vis métalliques sur les côtés ?",
+        choices: ["Port DVI", "Port VGA", "Port RJ45", "Port HDMI"],
+        correct: 0,
+        explanation: "Le port DVI femelle accueille les connecteurs DVI avec sa grille de contacts et sa fente plate horizontale."
+      },
+      {
+        id: "nom_cable_dp",
+        category: "Nom du Câble",
+        img: "images_cables_ports/cable_displayport.png",
+        text: "Quel est ce connecteur vidéo avec un coin biseauté et un bouton pressoir de déverrouillage ?",
+        choices: ["Câble DisplayPort (DP)", "Câble HDMI", "Câble USB", "Câble VGA"],
+        correct: 0,
+        explanation: "Le câble DisplayPort possède un unique coin coupé à 45° et un bouton pressoir pour rétracter ses crochets de retenue."
+      },
+      {
+        id: "nom_port_dp",
+        category: "Nom du Port",
+        img: "images_cables_ports/port_displayport.png",
+        text: "Quel est ce port numérique moderne marqué du sigle « DP » présentant un angle biseauté ?",
+        choices: ["Port DisplayPort", "Port HDMI", "Port USB", "Port DVI"],
+        correct: 0,
+        explanation: "Le port DisplayPort (DP) est rectangulaire avec un angle biseauté et des encoches pour les crochets du câble."
+      },
+      {
+        id: "nom_cable_rj45",
+        category: "Nom du Câble",
+        img: "images_cables_ports/cable_ethernet.png",
+        text: "Quel est ce câble réseau terminé par un embout transparent à 8 contacts et languette plastique ?",
+        choices: ["Câble réseau Ethernet (RJ45)", "Câble Audio Jack", "Câble USB", "Câble HDMI"],
+        correct: 0,
+        explanation: "Le câble réseau utilise une fiche RJ45 avec une languette flexible qui se clipse dans la prise."
+      },
+      {
+        id: "nom_port_rj45",
+        category: "Nom du Port",
+        img: "images_cables_ports/port_ethernet.png",
+        text: "Quel est ce port informatique muni d'une encoche spéciale pour verrouiller une languette plastique ?",
+        choices: ["Port Ethernet (RJ45)", "Port USB", "Port HDMI", "Port Jack"],
+        correct: 0,
+        explanation: "Le port RJ45 intègre une encoche de rétention pour maintenir solidement le câble réseau branché."
+      },
+      {
+        id: "nom_cable_usb",
+        category: "Nom du Câble",
+        img: "images_cables_ports/cable_usb2.png",
+        text: "Quel est ce connecteur rectangulaire métallique universel classique de Type-A ?",
+        choices: ["Câble USB (Type-A)", "Câble Ethernet RJ45", "Câble HDMI", "Câble VGA"],
+        correct: 0,
+        explanation: "Le connecteur USB Type-A mâle est plat et rectangulaire, avec une languette intérieure servant de détrompeur."
+      },
+      {
+        id: "nom_port_usb",
+        category: "Nom du Port",
+        img: "images_cables_ports/port_usb2.png",
+        text: "Quel est ce port femelle rectangulaire universel présent sur la face avant et arrière du PC ?",
+        choices: ["Port USB (Type-A)", "Port DisplayPort", "Port RJ45", "Port Audio Jack"],
+        correct: 0,
+        explanation: "Le port USB Type-A femelle est la prise universelle la plus courante pour brancher les périphériques de saisie et de stockage."
+      },
+      {
+        id: "nom_cable_jack",
+        category: "Nom du Câble",
+        img: "images_cables_ports/cable_jack.png",
+        text: "Quel est ce connecteur audio cylindrique métallique d'un diamètre standard de 3,5 mm ?",
+        choices: ["Fiche Jack Audio 3,5 mm", "Fiche RJ45", "Fiche USB", "Fiche HDMI"],
+        correct: 0,
+        explanation: "La fiche Jack 3,5 mm est une broche cylindrique séparée par des bagues isolantes transportant le signal sonore."
+      },
+      {
+        id: "nom_port_jack",
+        category: "Nom du Port",
+        img: "images_cables_ports/port_jack.png",
+        text: "Quel est cet orifice circulaire femelle dédié aux branchements du son ?",
+        choices: ["Prise Jack Audio", "Port VGA", "Port USB", "Port RJ45"],
+        correct: 0,
+        explanation: "La prise Jack est un orifice femelle circulaire de 3,5 mm destiné à recevoir les connecteurs audio."
+      },
+
+      // --- THÈME 2 : RÔLE & FONCTIONNALITÉ DU CONNECTEUR ---
+      {
+        id: "fonc_hdmi",
+        category: "Fonction & Signal",
+        img: "images_cables_ports/cable_hdmi.png",
+        text: "Quelle est la fonction essentielle du câble HDMI ?",
+        choices: [
+          "Transmettre simultanément un flux vidéo numérique HD et le son",
+          "Connecter le PC à une ligne téléphonique analogique",
+          "Alimenter le PC directement en courant 220V",
+          "Transmettre uniquement un son stéréo sans image"
+        ],
+        correct: 0,
+        explanation: "Le câble HDMI transporte conjointement l'image haute définition et le son numérique sans perte."
+      },
+      {
+        id: "fonc_vga",
+        category: "Fonction & Signal",
+        img: "images_cables_ports/cable_vga.png",
+        text: "Quelle est la caractéristique principale du signal véhiculé par le câble VGA ?",
+        choices: [
+          "C'est un signal vidéo purement analogique, sans aucun son",
+          "C'est un signal numérique combinant vidéo et son HD",
+          "Il permet de se connecter au réseau Internet mondial",
+          "Il permet de recharger la batterie de l'ordinateur"
+        ],
+        correct: 0,
+        explanation: "Le câble VGA ne transporte que l'image sous forme analogique. Pour avoir du son, il faut un câble audio séparé (Jack)."
+      },
+      {
+        id: "fonc_dvi",
+        category: "Fonction & Signal",
+        img: "images_cables_ports/cable_dvi.png",
+        text: "À quoi sert principalement le câble DVI sur un ordinateur ?",
+        choices: [
+          "Transmettre un signal vidéo numérique haute qualité vers un écran PC",
+          "Brancher un microphone pour l'enregistrement vocal",
+          "Connecter l'ordinateur au réseau local Ethernet",
+          "Alimenter l'unité centrale en électricité"
+        ],
+        correct: 0,
+        explanation: "Le câble DVI transmet des images numériques nettes sans compression vers les moniteurs informatiques."
+      },
+      {
+        id: "fonc_dp",
+        category: "Fonction & Signal",
+        img: "images_cables_ports/cable_displayport.png",
+        text: "Quel est le point fort technologique du DisplayPort (DP) pour l'affichage ?",
+        choices: [
+          "Très haut débit pour très hautes résolutions (4K/8K) et fréquences d'images élevées",
+          "Fonctionner sans aucun câble physique",
+          "Remplacer le câble réseau RJ45",
+          "Fonctionner uniquement sur les très vieux moniteurs à tube cathodique"
+        ],
+        correct: 0,
+        explanation: "Le DisplayPort a été conçu pour l'informatique avec une bande passante massive pour les écrans ultra-haute définition et le jeu fluide."
+      },
+      {
+        id: "fonc_rj45",
+        category: "Fonction & Signal",
+        img: "images_cables_ports/cable_ethernet.png",
+        text: "Quel est le rôle du câble et du port RJ45 (Ethernet) ?",
+        choices: [
+          "Assurer la liaison réseau filaire (LAN) et l'accès à Internet via la Box",
+          "Transmettre l'image vidéo vers un moniteur externe",
+          "Diffuser la musique vers des haut-parleurs externes",
+          "Fournir l'alimentation électrique 220V à l'écran"
+        ],
+        correct: 0,
+        explanation: "Le port RJ45 permet la communication réseau locale (LAN) et l'accès Internet stable à très haut débit."
+      },
+      {
+        id: "fonc_usb",
+        category: "Fonction & Signal",
+        img: "images_cables_ports/cable_usb2.png",
+        text: "Quelle est la fonction principale du port USB standard (Type-A) ?",
+        choices: [
+          "Transférer des données universelles et fournir une alimentation électrique 5V",
+          "Transmettre uniquement un signal vidéo analogique pour vidéoprojecteur",
+          "Connecter l'ordinateur à la prise téléphonique murale",
+          "Diffuser le signal radio FM sur l'ordinateur"
+        ],
+        correct: 0,
+        explanation: "L'USB (Universal Serial Bus) gère l'échange universel de données tout en alimentant les périphériques en courant continu (5V)."
+      },
+      {
+        id: "fonc_jack_vert",
+        category: "Fonction & Signal",
+        img: "ports_reels/port_jack_vert_reel.png",
+        text: "Sur la carte mère du PC, quelle est la fonction de la prise Jack de couleur VERTE ?",
+        choices: [
+          "Sortie audio analogique (casque, écouteurs, enceintes)",
+          "Entrée microphone pour la voix",
+          "Raccordement au réseau internet local",
+          "Sortie vidéo haute définition vers l'écran"
+        ],
+        correct: 0,
+        explanation: "La prise Jack VERTE est la norme universelle (Line Out) pour brancher un casque ou des haut-parleurs."
+      },
+      {
+        id: "fonc_jack_rose",
+        category: "Fonction & Signal",
+        img: "ports_reels/port_jack_rose_reel.png",
+        text: "Sur le panneau audio du PC, à quoi sert spécifiquement la prise Jack de couleur ROSE ?",
+        choices: [
+          "Entrée microphone pour enregistrer ou capter la voix",
+          "Sortie audio principale pour casque",
+          "Port de secours pour câble réseau",
+          "Port de charge rapide"
+        ],
+        correct: 0,
+        explanation: "La prise Jack ROSE correspond universellement à l'entrée microphone (Mic In) pour capter le son."
+      },
+      {
+        id: "fonc_diff_hdmi_vga",
+        category: "Fonction & Signal",
+        img: "images_cables_ports/cable_hdmi.png",
+        text: "Quelle différence majeure sépare le câble HDMI du câble VGA ?",
+        choices: [
+          "Le HDMI transmet vidéo numérique ET son ; le VGA ne transmet que la vidéo analogique",
+          "Le VGA transmet le son mais pas le HDMI",
+          "Le HDMI est exclusivement destiné au réseau Internet",
+          "Le VGA est un connecteur sans fil"
+        ],
+        correct: 0,
+        explanation: "Le HDMI regroupe l'image numérique et le son haute définition en un seul câble, alors que le VGA est purement vidéo et analogique."
+      },
+      {
+        id: "fonc_verrou_rj45",
+        category: "Fonction & Signal",
+        img: "images_cables_ports/cable_ethernet.png",
+        text: "À quoi sert la languette souple en plastique située sur la prise du câble RJ45 ?",
+        choices: [
+          "À verrouiller le câble dans le port pour éviter qu'il ne se débranche tout seul",
+          "À couper la connexion Internet quand on appuie dessus",
+          "À allumer l'ordinateur à distance",
+          "À changer la couleur de la diode du routeur"
+        ],
+        correct: 0,
+        explanation: "La languette s'enclenche dans l'encoche du port RJ45, assurant un maintien mécanique robuste et fiable."
+      },
+
+      // --- THÈME 3 : ASSOCIATION & BRANCHEMENT CÂBLE <-> PORT ---
+      {
+        id: "ass_cable_hdmi",
+        category: "Association & Port",
+        img: "images_cables_ports/cable_hdmi.png",
+        text: "Dans quel port de l'ordinateur ce câble doit-il être branché ?",
+        choices: ["Dans le port HDMI", "Dans le port VGA", "Dans le port RJ45", "Dans la prise Jack"],
+        correct: 0,
+        explanation: "La prise mâle HDMI s'enfiche exactement et uniquement dans le port femelle HDMI correspondant."
+      },
+      {
+        id: "ass_cable_vga",
+        category: "Association & Port",
+        img: "images_cables_ports/cable_vga.png",
+        text: "Dans quelle prise femelle ce connecteur bleu à 15 broches doit-il être inséré et vissé ?",
+        choices: ["Dans le port VGA", "Dans le port DVI", "Dans le port HDMI", "Dans le port USB"],
+        correct: 0,
+        explanation: "Le câble VGA se branche dans le port femelle bleu VGA et est immobilisé par deux vis moletées."
+      },
+      {
+        id: "ass_cable_dvi",
+        category: "Association & Port",
+        img: "images_cables_ports/cable_dvi.png",
+        text: "À quel port de l'ordinateur ce connecteur rectangulaire large doit-il être raccordé ?",
+        choices: ["Au port DVI", "Au port VGA", "Au port DisplayPort", "Au port RJ45"],
+        correct: 0,
+        explanation: "Le connecteur DVI s'accouple avec le port femelle DVI présent sur la carte graphique ou la carte mère."
+      },
+      {
+        id: "ass_cable_dp",
+        category: "Association & Port",
+        img: "images_cables_ports/cable_displayport.png",
+        text: "Dans quel orifice femelle enfiche-t-on ce connecteur à angle biseauté doté d'un bouton de verrouillage ?",
+        choices: ["Dans le port DisplayPort (DP)", "Dans le port HDMI", "Dans le port USB", "Dans le port RJ45"],
+        correct: 0,
+        explanation: "Il s'enclenche dans le port DisplayPort. Pour le retirer, il faut presser le bouton poussoir sur le dessus."
+      },
+      {
+        id: "ass_cable_rj45",
+        category: "Association & Port",
+        img: "images_cables_ports/cable_ethernet.png",
+        text: "Dans quelle prise femelle de l'unité centrale ce câble réseau transparent doit-il être clipsé ?",
+        choices: ["Dans le port Ethernet RJ45", "Dans le port USB", "Dans la prise Jack", "Dans le port VGA"],
+        correct: 0,
+        explanation: "Le câble Ethernet se clipse avec un léger 'clic' audible dans le port femelle RJ45."
+      },
+      {
+        id: "ass_cable_usb",
+        category: "Association & Port",
+        img: "images_cables_ports/cable_usb2.png",
+        text: "Dans quelle prise plate universelle ce connecteur rectangulaire mâle doit-il être branché ?",
+        choices: ["Dans le port USB (Type-A)", "Dans le port RJ45", "Dans le port HDMI", "Dans le port DisplayPort"],
+        correct: 0,
+        explanation: "Le connecteur USB mâle Type-A s'enfiche dans le port USB femelle Type-A dans le sens défini par le détrompeur."
+      },
+      {
+        id: "ass_cable_jack",
+        category: "Association & Port",
+        img: "images_cables_ports/cable_jack.png",
+        text: "Dans quel type de connecteur femelle cette fiche cylindrique de 3,5 mm doit-elle être enfoncée ?",
+        choices: ["Dans une prise Jack Audio 3,5 mm", "Dans un port USB", "Dans un port HDMI", "Dans un port VGA"],
+        correct: 0,
+        explanation: "La tige Jack 3,5 mm s'enfonce droit dans la prise circulaire femelle Jack audio jusqu'au déclic de butée."
+      },
+      {
+        id: "ass_video_family",
+        category: "Association & Port",
+        img: "images_cables_ports/port_displayport.png",
+        text: "Parmi ces propositions, quelle liste regroupe uniquement des ports d'affichage vidéo pour PC ?",
+        choices: [
+          "HDMI, DisplayPort, DVI et VGA",
+          "RJ45, USB, Jack et Alimentation",
+          "Jack, RJ45, USB et HDMI",
+          "VGA, USB, RJ45 et DisplayPort"
+        ],
+        correct: 0,
+        explanation: "HDMI, DisplayPort, DVI et VGA sont les 4 standards dédiés à la transmission du signal vidéo vers les moniteurs et projecteurs."
+      }
+    ];
+
+    /* =========================================================
+       GAME STATE CONTROLLER
+       ========================================================= */
+    class CableChallengeApp {
+      constructor() {
+        this.sound = new SoundEngine();
+        this.mode = 1; // 1, 2, 3 players
+        this.questionCount = 12;
+        this.timerSeconds = 15;
+        this.players = [];
+        this.currentPlayerIdx = 0;
+        this.currentRoundQuestions = [];
+        this.currentQIdx = 0;
+        this.timerInterval = null;
+        this.timerRemaining = 0;
+        this.reviewPlayerIdx = 0;
+
+        this.initDOM();
+      }
+
+      initDOM() {
+        this.renderPlayerInputs();
+        this.bindKeyboardShortcuts();
+      }
+
+      toggleSound() {
+        this.sound.enabled = !this.sound.enabled;
+        const icon = document.getElementById('sound-icon');
+        icon.textContent = this.sound.enabled ? '🔊' : '🔇';
+      }
+
+      setMode(m) {
+        this.mode = m;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.mode) === m);
+        });
+        this.renderPlayerInputs();
+        this.sound.playClick();
+      }
+
+      setQuestionCount(c) {
+        this.questionCount = c;
+        const pills = document.querySelectorAll('#q-count-pills .pill-btn');
+        pills.forEach(p => p.classList.remove('active'));
+        event.target.classList.add('active');
+        this.sound.playClick();
+      }
+
+      setTimerDuration(s) {
+        this.timerSeconds = s;
+        const pills = document.querySelectorAll('#timer-pills .pill-btn');
+        pills.forEach(p => p.classList.remove('active'));
+        event.target.classList.add('active');
+        this.sound.playClick();
+      }
+
+      renderPlayerInputs() {
+        const container = document.getElementById('players-input-list');
+        container.innerHTML = '';
+        const defaultNames = ['Élève 1', 'Élève 2', 'Élève 3'];
+        const avatars = ['⚡', '🤖', '👑'];
+
+        for (let i = 0; i < this.mode; i++) {
+          const row = document.createElement('div');
+          row.className = 'player-row';
+          row.innerHTML = `
+            <div class="player-avatar" onclick="game.cycleAvatar(${i})">${avatars[i]}</div>
+            <div class="player-input-wrap">
+              <label>Participant ${i + 1}</label>
+              <input type="text" id="p-name-${i}" value="${defaultNames[i]}" maxlength="18" spellcheck="false">
+            </div>
+          `;
+          container.appendChild(row);
+        }
+      }
+
+      cycleAvatar(pIdx) {
+        const avatarPool = ['⚡', '🤖', '👑', '🚀', '💻', '🎮', '💡', '🔥'];
+        const el = document.querySelectorAll('.player-avatar')[pIdx];
+        const cur = el.textContent;
+        const next = avatarPool[(avatarPool.indexOf(cur) + 1) % avatarPool.length];
+        el.textContent = next;
+        this.sound.playClick();
+      }
+
+      showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add('active');
+        window.scrollTo(0, 0);
+      }
+
+      startGame() {
+        this.sound.playClick();
+        this.players = [];
+
+        for (let i = 0; i < this.mode; i++) {
+          const input = document.getElementById(`p-name-${i}`);
+          const avatarEl = document.querySelectorAll('.player-avatar')[i];
+          const name = input ? input.value.trim() || `Élève ${i + 1}` : `Élève ${i + 1}`;
+          const avatar = avatarEl ? avatarEl.textContent : '🧑‍💻';
+          
+          this.players.push({
+            id: i,
+            name: name,
+            avatar: avatar,
+            questions: [],
+            answers: [],
+            score: 0,
+            totalTime: 0
+          });
+        }
+
+        this.currentPlayerIdx = 0;
+        this.showTurnScreen();
+      }
+
+      showTurnScreen() {
+        const player = this.players[this.currentPlayerIdx];
+        document.getElementById('turn-name').textContent = player.name;
+        document.getElementById('turn-avatar').textContent = player.avatar;
+        document.getElementById('turn-q-info').textContent = `${this.questionCount} questions • Chrono : ${this.timerSeconds > 0 ? this.timerSeconds + 's' : 'Libre'}`;
+        
+        this.showScreen('screen-turn');
+      }
+
+      startPlayerRound() {
+        this.sound.playClick();
+        const player = this.players[this.currentPlayerIdx];
+
+        // Draw randomized questions for this player
+        const shuffled = [...QUESTION_BANK].sort(() => 0.5 - Math.random());
+        player.questions = shuffled.slice(0, this.questionCount);
+        player.answers = [];
+        this.currentRoundQuestions = player.questions;
+        this.currentQIdx = 0;
+
+        this.showScreen('screen-game');
+        this.displayQuestion();
+      }
+
+      displayQuestion() {
+        if (this.currentQIdx >= this.currentRoundQuestions.length) {
+          this.finishPlayerRound();
+          return;
+        }
+
+        const q = this.currentRoundQuestions[this.currentQIdx];
+        const player = this.players[this.currentPlayerIdx];
+
+        // Update UI
+        document.getElementById('game-player-name').textContent = player.name;
+        document.getElementById('game-player-avatar').textContent = player.avatar;
+        document.getElementById('game-q-counter').textContent = `Question ${this.currentQIdx + 1} / ${this.currentRoundQuestions.length}`;
+        document.getElementById('question-category').textContent = q.category;
+        document.getElementById('question-text').textContent = q.text;
+
+        const imgEl = document.getElementById('question-img');
+        imgEl.src = q.img;
+
+        // Render progress dots
+        const dotsWrap = document.getElementById('game-progress-dots');
+        dotsWrap.innerHTML = '';
+        for (let i = 0; i < this.currentRoundQuestions.length; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'progress-dot';
+          if (i < this.currentQIdx) dot.classList.add('done');
+          if (i === this.currentQIdx) dot.classList.add('current');
+          dotsWrap.appendChild(dot);
+        }
+
+        // Shuffle choices for variety while keeping correct reference
+        const choiceIndices = [0, 1, 2, 3];
+        // We preserve choice texts
+        this.currentChoicesMapping = choiceIndices; // direct mapping or shuffled
+
+        choiceIndices.forEach((cIdx, btnIdx) => {
+          const btnTextEl = document.getElementById(`choice-${btnIdx}`);
+          btnTextEl.textContent = q.choices[cIdx];
+          const btn = btnTextEl.closest('.choice-btn');
+          btn.classList.remove('selected-stealth');
+          btn.disabled = false;
+        });
+
+        // Setup timer
+        this.startTimer();
+      }
+
+      startTimer() {
+        clearInterval(this.timerInterval);
+        const timerWrap = document.getElementById('timer-wrap');
+        const timerBar = document.getElementById('timer-bar');
+        const timerSec = document.getElementById('timer-sec');
+        const timerNum = document.getElementById('timer-numeric');
+
+        if (this.timerSeconds <= 0) {
+          timerWrap.style.display = 'none';
+          timerNum.style.display = 'none';
+          return;
+        }
+
+        timerWrap.style.display = 'block';
+        timerNum.style.display = 'flex';
+        this.timerRemaining = this.timerSeconds * 10;
+        const totalTicks = this.timerRemaining;
+
+        const updateVisuals = () => {
+          const sec = Math.ceil(this.timerRemaining / 10);
+          timerSec.textContent = sec;
+          const pct = (this.timerRemaining / totalTicks) * 100;
+          timerBar.style.width = pct + '%';
+
+          timerBar.classList.remove('warning', 'critical');
+          timerNum.classList.remove('urgent');
+
+          if (sec <= 4) {
+            timerBar.classList.add('critical');
+            timerNum.classList.add('urgent');
+            if (this.timerRemaining % 10 === 0) this.sound.playUrgentTick();
+          } else if (sec <= 7) {
+            timerBar.classList.add('warning');
+            if (this.timerRemaining % 10 === 0) this.sound.playTick();
+          }
+        };
+
+        updateVisuals();
+
+        this.timerInterval = setInterval(() => {
+          this.timerRemaining--;
+          updateVisuals();
+
+          if (this.timerRemaining <= 0) {
+            clearInterval(this.timerInterval);
+            this.handleTimeout();
+          }
+        }, 100);
+      }
+
+      handleTimeout() {
+        // Player timed out
+        this.recordAnswer(-1, this.timerSeconds);
+      }
+
+      selectChoice(choiceIdx) {
+        clearInterval(this.timerInterval);
+        this.sound.playClick();
+
+        // Visual stealth selection feedback
+        const btn = document.getElementById(`choice-${choiceIdx}`).closest('.choice-btn');
+        btn.classList.add('selected-stealth');
+
+        // Disable buttons immediately
+        document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+        const elapsedSec = this.timerSeconds > 0 ? (this.timerSeconds - (this.timerRemaining / 10)) : 2.5;
+
+        setTimeout(() => {
+          this.recordAnswer(choiceIdx, elapsedSec);
+        }, 220);
+      }
+
+      recordAnswer(chosenIdx, timeSpent) {
+        const q = this.currentRoundQuestions[this.currentQIdx];
+        const isCorrect = (chosenIdx === q.correct);
+        const player = this.players[this.currentPlayerIdx];
+
+        player.answers.push({
+          question: q,
+          chosen: chosenIdx,
+          isCorrect: isCorrect,
+          timeSpent: Math.max(0.5, Math.round(timeSpent * 10) / 10)
+        });
+
+        if (isCorrect) player.score++;
+        player.totalTime += timeSpent;
+
+        this.currentQIdx++;
+        this.displayQuestion();
+      }
+
+      finishPlayerRound() {
+        clearInterval(this.timerInterval);
+        this.currentPlayerIdx++;
+
+        if (this.currentPlayerIdx < this.players.length) {
+          // Next student's turn
+          this.showTurnScreen();
+        } else {
+          // All students finished! Show Olympic Podium
+          this.showPodiumScreen();
+        }
+      }
+
+      showPodiumScreen() {
+        this.sound.playFanfare();
+        startConfetti();
+
+        // Sort players by score descending, then by timeSpent ascending
+        const ranked = [...this.players].sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return a.totalTime - b.totalTime;
+        });
+
+        const stage = document.getElementById('podium-stage');
+        stage.innerHTML = '';
+
+        if (ranked.length === 1) {
+          // Solo mode pedestal
+          const p = ranked[0];
+          stage.innerHTML = `
+            <div class="podium-place place-1">
+              <div class="podium-winner-card">
+                <div class="crown-icon">👑</div>
+                <div class="podium-avatar">${p.avatar}</div>
+                <div class="podium-name">${p.name}</div>
+                <div class="podium-score">${p.score} / ${this.questionCount} (${Math.round((p.score / this.questionCount) * 100)}%)</div>
+              </div>
+              <div class="pedestal">
+                <div class="pedestal-rank">1</div>
+                <div class="pedestal-rank-label">Score d'Or</div>
+              </div>
+            </div>
+          `;
+        } else if (ranked.length === 2) {
+          // Duo mode
+          const p1 = ranked[0];
+          const p2 = ranked[1];
+          stage.innerHTML = `
+            <div class="podium-place place-2">
+              <div class="podium-winner-card">
+                <div class="podium-avatar">${p2.avatar}</div>
+                <div class="podium-name">${p2.name}</div>
+                <div class="podium-score">${p2.score} / ${this.questionCount}</div>
+              </div>
+              <div class="pedestal">
+                <div class="pedestal-rank">2</div>
+                <div class="pedestal-rank-label">Argent</div>
+              </div>
+            </div>
+            <div class="podium-place place-1">
+              <div class="podium-winner-card">
+                <div class="crown-icon">👑</div>
+                <div class="podium-avatar">${p1.avatar}</div>
+                <div class="podium-name">${p1.name}</div>
+                <div class="podium-score">${p1.score} / ${this.questionCount}</div>
+              </div>
+              <div class="pedestal">
+                <div class="pedestal-rank">1</div>
+                <div class="pedestal-rank-label">Vainqueur</div>
+              </div>
+            </div>
+          `;
+        } else {
+          // Trio mode
+          const p1 = ranked[0];
+          const p2 = ranked[1];
+          const p3 = ranked[2];
+          stage.innerHTML = `
+            <div class="podium-place place-2">
+              <div class="podium-winner-card">
+                <div class="podium-avatar">${p2.avatar}</div>
+                <div class="podium-name">${p2.name}</div>
+                <div class="podium-score">${p2.score} / ${this.questionCount}</div>
+              </div>
+              <div class="pedestal">
+                <div class="pedestal-rank">2</div>
+                <div class="pedestal-rank-label">Argent</div>
+              </div>
+            </div>
+            <div class="podium-place place-1">
+              <div class="podium-winner-card">
+                <div class="crown-icon">👑</div>
+                <div class="podium-avatar">${p1.avatar}</div>
+                <div class="podium-name">${p1.name}</div>
+                <div class="podium-score">${p1.score} / ${this.questionCount}</div>
+              </div>
+              <div class="pedestal">
+                <div class="pedestal-rank">1</div>
+                <div class="pedestal-rank-label">Champion</div>
+              </div>
+            </div>
+            <div class="podium-place place-3">
+              <div class="podium-winner-card">
+                <div class="podium-avatar">${p3.avatar}</div>
+                <div class="podium-name">${p3.name}</div>
+                <div class="podium-score">${p3.score} / ${this.questionCount}</div>
+              </div>
+              <div class="pedestal">
+                <div class="pedestal-rank">3</div>
+                <div class="pedestal-rank-label">Bronze</div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Render Review Tabs
+        this.renderReviewSection();
+        this.showScreen('screen-podium');
+      }
+
+      renderReviewSection() {
+        const tabsWrap = document.getElementById('review-player-tabs');
+        tabsWrap.innerHTML = '';
+
+        this.players.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `review-tab-btn ${idx === 0 ? 'active' : ''}`;
+          btn.innerHTML = `${p.avatar} ${p.name} (${p.score}/${this.questionCount})`;
+          btn.onclick = () => {
+            document.querySelectorAll('.review-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.reviewPlayerIdx = idx;
+            this.renderReviewList(idx);
+          };
+          tabsWrap.appendChild(btn);
+        });
+
+        this.renderReviewList(0);
+      }
+
+      renderReviewList(pIdx) {
+        const listWrap = document.getElementById('review-list');
+        listWrap.innerHTML = '';
+        const player = this.players[pIdx];
+
+        player.answers.forEach((ans, i) => {
+          const q = ans.question;
+          const item = document.createElement('div');
+          item.className = `review-item ${ans.isCorrect ? 'correct' : 'wrong'}`;
+
+          const userChoiceText = ans.chosen >= 0 ? q.choices[ans.chosen] : '⏱️ Temps écoulé';
+          const correctText = q.choices[q.correct];
+
+          item.innerHTML = `
+            <div class="review-thumb">
+              <img src="${q.img}" alt="Illustration">
+            </div>
+            <div class="review-details">
+              <div class="review-q-text">Q${i + 1} : ${q.text}</div>
+              <div class="review-answers-row">
+                <span>Votre réponse : <strong class="answer-tag ${ans.isCorrect ? 'user-good' : 'user-bad'}">${userChoiceText}</strong></span>
+                ${!ans.isCorrect ? `<span>Solution : <strong class="answer-tag correct-sol">${correctText}</strong></span>` : ''}
+                <span style="color: #64748b;">(⏱️ ${ans.timeSpent}s)</span>
+              </div>
+              <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.35rem; font-style: italic;">
+                💡 ${q.explanation}
+              </div>
+            </div>
+          `;
+          listWrap.appendChild(item);
+        });
+      }
+
+      restart() {
+        this.sound.playClick();
+        stopConfetti();
+        this.showScreen('screen-setup');
+      }
+
+      openMemoModal() {
+        this.sound.playClick();
+        document.getElementById('memo-modal').classList.add('active');
+      }
+
+      closeMemoModal() {
+        this.sound.playClick();
+        document.getElementById('memo-modal').classList.remove('active');
+      }
+
+      bindKeyboardShortcuts() {
+        window.addEventListener('keydown', (e) => {
+          const gameScreen = document.getElementById('screen-game');
+          if (!gameScreen.classList.contains('active')) return;
+
+          const key = e.key.toUpperCase();
+          if (key === 'A' || key === '1') this.selectChoice(0);
+          if (key === 'B' || key === '2') this.selectChoice(1);
+          if (key === 'C' || key === '3') this.selectChoice(2);
+          if (key === 'D' || key === '4') this.selectChoice(3);
+        });
+      }
+    }
+
+    /* =========================================================
+       CONFETTI CANVAS ANIMATION
+       ========================================================= */
+    let confettiActive = false;
+    let confettiParticles = [];
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function startConfetti() {
+      confettiActive = true;
+      confettiParticles = [];
+      const colors = ['#06b6d4', '#3b82f6', '#8b5cf6', '#10b981', '#fbbf24', '#f43f5e'];
+      for (let i = 0; i < 110; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: Math.random() * 3 - 1.5,
+          vy: Math.random() * 4 + 2,
+          rot: Math.random() * 360,
+          vRot: Math.random() * 6 - 3
+        });
+      }
+      requestAnimationFrame(renderConfetti);
+    }
+
+    function stopConfetti() {
+      confettiActive = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function renderConfetti() {
+      if (!confettiActive) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+
+        if (p.y > canvas.height) {
+          p.y = -10;
+          p.x = Math.random() * canvas.width;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      });
+
+      requestAnimationFrame(renderConfetti);
+    }
+
+    // Launch Application
+    const game = new CableChallengeApp();
+
+    // Auto-test hooks via URL query
+    if (window.location.search.includes('test_game')) {
+      game.startGame();
+      game.startPlayerRound();
+    } else if (window.location.search.includes('test_memo')) {
+      game.openMemoModal();
+    } else if (window.location.search.includes('test_podium')) {
+      game.setMode(3);
+      game.startGame();
+      game.startPlayerRound();
+      for (let i = 0; i < 12; i++) game.recordAnswer(0, 1.8);
+      game.startPlayerRound();
+      for (let i = 0; i < 12; i++) game.recordAnswer(i % 2 === 0 ? 0 : 1, 2.2);
+      game.startPlayerRound();
+      for (let i = 0; i < 12; i++) game.recordAnswer(i % 3 === 0 ? 0 : 2, 2.9);
+    }
+  </script>
+</body>
+</html>
