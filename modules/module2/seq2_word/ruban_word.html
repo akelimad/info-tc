@@ -24,15 +24,24 @@
     {label:'Insère une image dans le document',test:function(){return !!document.getElementById('pic1')}},
     {label:'Passe la page en orientation paysage',test:function(){return page.classList.contains('landscape')}}
   ];
-  var s={mission:0,sel:null,msg:null}, tab='accueil';
+  var s={mission:0,sel:null,msg:null,justDone:-1,justXp:false}, tab='accueil';
+  var gm=M2.gamify();
   function st(id){return document.getElementById(id)}
   function check(){
     if(s.mission>=missions.length)return;
     if(missions[s.mission].test()){
-      s.msg={ok:true,text:'✔ Mission réussie : '+missions[s.mission].label};s.mission++;
+      var label=missions[s.mission].label;
+      s.justDone=s.mission;s.mission++;
+      var done=s.mission>=missions.length;
+      s.msg={ok:true,text:'✔ Mission réussie : '+label,badge:'Bonne réponse',anim:true};
+      s.justXp=true;
+      gm.correct({final:done});
     }
   }
-  function say(t,ok){s.msg={ok:!!ok,text:t}}
+  function say(t,ok){
+    s.msg={ok:!!ok,text:t,badge:ok?'Bien joué':undefined,anim:true};
+    if(!ok)gm.wrong();
+  }
   function needSel(){if(!s.sel){say('Sélectionne d\'abord un mot ou le titre dans le document (clique dessus).',false);update();return false}return true}
   function run(fn){fn();check();update()}
   function fmt(prop,val,alt){
@@ -113,16 +122,22 @@
     if(s.mission>=missions.length){
       root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 1 • Simulateur de ruban</div><div class="m2-title">Mise en forme d\'un document</div></div><a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
         '<div class="m2-panel m2-center"><div class="m2-big-emoji">🏆</div><p class="m2-tag" style="margin:.8rem 0">6 / 6 missions réussies</p>'+
+        gm.summaryHtml()+
         '<h2 style="font-size:1.4rem">Ton document est prêt !</h2><p class="m2-hint" style="margin:.8rem 0 1.3rem">Tu as utilisé le ruban (onglets Accueil, Insertion, Mise en page) et sélectionné la bonne cible avant d\'appliquer chaque mise en forme.</p>'+
         '<div class="m2-row" style="justify-content:center"><button class="m2-btn" id="again">↺ Recommencer</button><a class="m2-btn primary" href="raccourcis.html">Activité suivante ➔</a></div></div>';
-      document.getElementById('again').onclick=function(){s={mission:0,sel:null,msg:null};build()};return;
+      document.getElementById('again').onclick=function(){gm.reset();s={mission:0,sel:null,msg:null,justDone:-1,justXp:false};build()};return;
     }
+    var justDone=s.justDone;s.justDone=-1;
+    var hudPop=s.justXp;s.justXp=false;
     var stEl=document.getElementById('status');
     stEl.innerHTML='<div class="m2-row"><div class="m2-progress m2-spread"><i style="width:'+(s.mission/6*100)+'%"></i></div><span class="m2-count">'+s.mission+' / 6 missions</span></div>'+
+      '<div class="m2-row m2-stats">'+gm.hudHtml(hudPop)+'</div>'+
       '<ul class="m2-missions" style="margin-top:.9rem">'+missions.map(function(m,i){
-        return '<li class="m2-mission '+(i<s.mission?'done':(i===s.mission?'active':''))+'"><span class="dot">'+(i<s.mission?'✓':(i+1))+'</span><span>'+esc(m.label)+'</span></li>';
+        var cls=i<s.mission?'done':(i===s.mission?'active':'');
+        if(i===justDone)cls+=' just-done';
+        return '<li class="m2-mission '+cls+'"><span class="dot">'+(i<s.mission?'✓':(i+1))+'</span><span>'+esc(m.label)+'</span></li>';
       }).join('')+'</ul>';
-    document.getElementById('msg').innerHTML=s.msg?'<div class="m2-feedback '+(s.msg.ok?'ok':'no')+'">'+esc(s.msg.text)+'</div>':'';
+    document.getElementById('msg').innerHTML=M2.feedback(s.msg);
     ['t-title','t-word'].forEach(function(id){var e=st(id);if(e)e.classList.toggle('sel',s.sel===id)});
   }
   build();

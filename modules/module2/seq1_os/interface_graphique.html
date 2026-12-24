@@ -24,7 +24,8 @@
             <div class="m2-gui-title">📁 Explorateur de fichiers</div>
             <div class="m2-gui-controls"><span>−</span><span>□</span><span>×</span></div>
           </div>
-          <div class="m2-gui-ribbon"><span>Fichier</span><span>Accueil</span><span>Affichage</span></div>
+          <div class="m2-gui-menubar"><span>Fichier</span><span>Édition</span><span>Affichage</span><span>Outils</span><span>?</span></div>
+          <div class="m2-gui-toolbar"><span>← Précédent</span><span>→ Suivant</span><span>⬆ Dossier parent</span><span>🔍 Rechercher</span></div>
           <div class="m2-gui-windowbody">
             <div class="m2-gui-navigation">
               <span>🏠 Accueil</span><span>🖥️ Ce PC</span><span>📁 Documents</span><span>⬇ Téléchargements</span>
@@ -51,19 +52,20 @@
 <script src="../assets/m2.js"></script>
 <script>
 M2.quiz({
-  mount:'#m2-app', back:'index.html', pass:9,
+  mount:'#m2-app', back:'index.html', pass:10,
   title:'Bureau et fenêtres',
-  intro:'Activité 2 • 12 questions pour nommer les principales zones du bureau et de l’Explorateur Windows.',
+  intro:'Activité 2 • 13 questions pour nommer les principales zones du bureau et de l’Explorateur Windows.',
   questions:[
-    {q:'Comment s’appelle l’espace principal où se trouvent le fond d’écran, les icônes et les fenêtres ?',choices:['La barre des tâches','Le bureau','La zone de notification','Le ruban'],answer:1,why:'Le bureau est l’espace de travail principal affiché après l’ouverture de session.'},
-    {q:'Comment appelle-t-on les petites images qui permettent de lancer rapidement un fichier, un dossier ou une application ?',choices:['Les icônes et raccourcis','La barre d’état','Le volet de navigation','Les onglets'],answer:0,why:'Les icônes représentent des fichiers, dossiers ou applications. Un raccourci permet d’y accéder rapidement.'},
+    {q:'Comment s’appelle l’espace principal où se trouvent le fond d’écran, les icônes et les fenêtres ?',choices:['La barre des tâches','Le bureau','La zone de notification','La barre d’outils'],answer:1,why:'Le bureau est l’espace de travail principal affiché après l’ouverture de session.'},
+    {q:'Comment appelle-t-on les petites images qui permettent de lancer rapidement un fichier, un dossier ou une application ?',choices:['Les icônes et raccourcis','La barre d’état','Le volet de navigation','La barre de titre'],answer:0,why:'Les icônes représentent des fichiers, dossiers ou applications. Un raccourci permet d’y accéder rapidement.'},
     {q:'Quelle zone, généralement en bas de l’écran, permet de passer d’une application ouverte à une autre ?',choices:['La barre de titre','La zone de travail','La barre des tâches','Le menu Fichier'],answer:2,why:'La barre des tâches affiche les applications ouvertes et permet de basculer entre leurs fenêtres.'},
     {q:'Quel bouton ouvre le menu donnant accès aux applications et aux paramètres ?',choices:['Rechercher','Démarrer','Réduire','Fermer'],answer:1,why:'Le bouton Démarrer ouvre le menu principal de Windows.'},
     {q:'Où trouve-t-on généralement l’heure, le volume et l’état du réseau ?',choices:['Dans la zone de notification','Dans le volet de navigation','Dans la barre de titre','Dans la zone de travail'],answer:0,why:'La zone de notification, à droite de la barre des tâches, rassemble l’heure et plusieurs icônes système.'},
-    {q:'Comment s’appelle le bandeau supérieur d’une fenêtre qui affiche le nom de l’application ?',choices:['La barre d’état','Le ruban','La barre de titre','Le bureau'],answer:2,why:'La barre de titre affiche le nom de la fenêtre et contient aussi les commandes de fenêtre.'},
+    {q:'Comment s’appelle le bandeau supérieur d’une fenêtre qui affiche le nom de l’application ?',choices:['La barre d’état','La barre de menus','La barre de titre','Le bureau'],answer:2,why:'La barre de titre affiche le nom de la fenêtre et contient aussi les commandes de fenêtre.'},
     {q:'Dans l’Explorateur, quelle zone permet de naviguer entre Accueil, Ce PC et les dossiers ?',choices:['Le volet de navigation','La barre des tâches','La zone de notification','La barre d’état'],answer:0,why:'Le volet de navigation permet d’accéder aux emplacements et dossiers.'},
     {q:'Dans quelle partie de l’Explorateur voit-on les fichiers et dossiers de l’emplacement ouvert ?',choices:['La barre de titre','La zone de travail','Le bouton Démarrer','La barre d’état'],answer:1,why:'La zone de travail affiche le contenu du dossier ou de l’emplacement sélectionné.'},
-    {q:'Quel élément de la fenêtre regroupe des onglets comme Fichier, Accueil et Affichage ?',choices:['Le ruban et ses onglets','Le bureau','La barre d’état','La zone de notification'],answer:0,why:'Le ruban regroupe les commandes de l’application sous différents onglets.'},
+    {q:'Juste sous la barre de titre, quelle barre contient les menus Fichier, Édition et Affichage ?',choices:['La barre de menus','La barre des tâches','La zone de notification','Le bureau'],answer:0,why:'La barre de menus se trouve sous la barre de titre : elle propose les menus de la fenêtre (Fichier, Édition, Affichage…).'},
+    {q:'Sous la barre de menus, quel élément regroupe les boutons d’action comme Précédent, Dossier parent ou Rechercher ?',choices:['La barre d’outils','La barre de titre','La barre d’état','Le bureau'],answer:0,why:'La barre d’outils est placée sous la barre de menus : elle rassemble les boutons pour agir rapidement (Précédent, Dossier parent, Rechercher…).'},
     {q:'Quel bouton masque la fenêtre sans fermer l’application ?',choices:['× Fermer','□ Agrandir','− Réduire','Démarrer'],answer:2,why:'Réduire masque la fenêtre. L’application reste ouverte et peut être restaurée depuis la barre des tâches.'},
     {q:'Quel bouton fait occuper presque tout l’écran à une fenêtre ?',choices:['− Réduire','× Fermer','□ Agrandir','Rechercher'],answer:2,why:'Agrandir affiche la fenêtre sur presque tout l’écran. Le bouton permet ensuite de restaurer sa taille précédente.'},
     {q:'Quel bouton ferme la fenêtre ?',choices:['− Réduire','× Fermer','□ Agrandir','Accueil'],answer:1,why:'Fermer (×) ferme la fenêtre. Selon l’application, cela peut aussi quitter le programme.'}

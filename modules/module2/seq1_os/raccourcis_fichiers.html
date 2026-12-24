@@ -10,6 +10,7 @@
 <body>
 <script src="../../../assets/shell.js"></script>
 <main class="m2-wrap" id="m2-app"></main>
+<script src="../assets/m2.js"></script>
 <script>
 (function(){
   'use strict';
@@ -30,14 +31,17 @@
   var order=[5,2,7,0,6,3,1,4,9,10,8];
   var colors=['#38bdf8','#a78bfa','#fbbf24','#34d399','#2dd4bf','#a3e635','#60a5fa','#c084fc','#6ee7b7','#fcd34d','#818cf8'];
   var root=document.getElementById('m2-app');
-  var board, leftButtons=[], rightButtons=[], leftBadges=[], rightBadges=[], links={}, selectedLeft=null, selectedRight=null, checked=false;
+  var board, leftButtons=[], rightButtons=[], leftBadges=[], rightBadges=[], links={}, selectedLeft=null, selectedRight=null, checked=false, solved=false;
+  var gm=M2.gamify();
 
   function render(){
+    gm.reset();solved=false;
     root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 4 • Association numérotée</div>'+
       '<div class="m2-title">Relie les actions aux raccourcis clavier</div>'+
       '<p class="m2-sub">Dans l’Explorateur Windows et les logiciels, clique sur une action à gauche puis sur son raccourci à droite. Le même numéro et la même couleur identifient chaque paire. Associe les 11 paires avant de vérifier.</p></div>'+
       '<a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
       '<section class="m2-panel"><div class="m2-row" style="margin-bottom:1rem"><span class="m2-count" id="match-count">0 / 11 paires reliées</span><span class="m2-spread"></span>'+
+      '<span class="m2-chip m2-xp-chip m2-gm-xp">⭐ <b>0</b> XP</span><span class="m2-chip m2-streak-chip m2-gm-streak" style="display:none">🔥 Série ×0</span>'+
       '<button class="m2-btn" id="match-reset" type="button">↺ Recommencer</button><button class="m2-btn primary" id="match-check" type="button" disabled>Vérifier</button></div>'+
       '<div class="m2-match-board" id="match-board">'+
       '<div class="m2-match-column"><div class="m2-match-label">Action</div><div class="m2-match-list" id="match-left"></div></div>'+
@@ -72,6 +76,7 @@
     draw();
   }
   function select(side,index){
+    if(solved)return;
     if(side==='left'){
       if(selectedLeft===index&&selectedRight===null){selectedLeft=null}
       else{
@@ -133,18 +138,23 @@
     if(el)el.innerHTML=html;
   }
   function verify(){
+    if(solved)return;
     checked=true;
     var score=0;
     Object.keys(links).forEach(function(key){if(Number(key)===links[key])score++});
     draw();
     if(score===actions.length){
-      showResult('<div class="m2-feedback ok"><b>✔ '+actions.length+' / '+actions.length+' !</b> Toutes les actions sont reliées au bon raccourci.</div>');
+      solved=true;
+      root.querySelector('#match-check').disabled=true;
+      showResult(M2.feedback({ok:true,text:'Toutes les actions sont reliées au bon raccourci.',badge:'Bonne réponse',anim:true}));
+      gm.correct({scope:root,final:true,gain:actions.length*10});
     }else{
       var incorrect=actions.map(function(action,index){
         return links[index]===index?'': '<li>'+action+' → '+shortcuts[index]+'</li>';
       }).filter(Boolean).join('');
-      showResult('<div class="m2-feedback"><b>'+score+' / '+actions.length+' bonnes réponses.</b> Les associations correctes sont en vert. Modifie les autres associations puis vérifie à nouveau.'+
-        (incorrect?'<ul class="m2-recap">'+incorrect+'</ul>':'')+'</div>');
+      showResult(M2.feedback({ok:false,text:score+' / '+actions.length+' bonnes réponses. Les associations correctes sont en vert. Modifie les autres associations puis vérifie à nouveau.',anim:true})+
+        (incorrect?'<ul class="m2-recap">'+incorrect+'</ul>':''));
+      gm.wrong({scope:root});
     }
   }
   render();

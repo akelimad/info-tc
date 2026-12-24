@@ -27,26 +27,30 @@
     {ext:'.exe',app:'Programme installable',pic:'⚙️',why:'Le .exe est un fichier exécutable Windows : il lance l\'installation ou le programme.'},
     {ext:'.html',app:'Navigateur web',pic:'🌐',why:'Le .html est une page web : le navigateur l\'interprète et l\'affiche.'}
   ];
-  var right=pairs.slice().reverse(), sel=null, done={}, errors=0, msg='Clique sur une extension, puis sur le logiciel qui sait l\'ouvrir.';
+  var right=pairs.slice().reverse(), sel=null, done={}, errors=0, msg={ok:null,text:"Clique sur une extension, puis sur le logiciel qui sait l'ouvrir."};
   var colors=['#38bdf8','#a78bfa','#fbbf24','#34d399','#2dd4bf','#a3e635','#60a5fa','#c084fc','#6ee7b7'];
+  var gm=M2.gamify(), hudPop=false;
 
   function render(){
     if(Object.keys(done).length===pairs.length){
       root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 5 • Association</div><div class="m2-title">Extensions et logiciels</div></div><a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
         '<div class="m2-panel m2-center"><div class="m2-big-emoji">🏆</div><p class="m2-tag" style="margin:.8rem 0">9 / 9 paires trouvées</p>'+
+        gm.summaryHtml()+
         '<h2 style="font-size:1.4rem">Association réussie !</h2>'+
         '<p class="m2-hint" style="margin:.8rem 0 1.3rem">'+errors+' erreur'+(errors>1?'s':'')+' commise'+(errors>1?'s':'')+'. L\'extension d\'un fichier indique son format et donc le logiciel à utiliser.</p>'+
         '<div class="m2-row" style="justify-content:center"><button class="m2-btn" id="again">↺ Recommencer</button><a class="m2-btn primary" href="../seq2_word/index.html">Séquence suivante ➔</a></div></div>';
       root.querySelector('#again').onclick=reset;return;
     }
+    var pop=hudPop;hudPop=false;
     var total=pairs.length, found=Object.keys(done).length;
     root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 5 • Association</div><div class="m2-title">Extensions et logiciels</div>'+
       '<p class="m2-sub">Associe chaque extension au logiciel capable d\'ouvrir le fichier. Les paires trouvées partagent un numéro et une couleur.</p></div>'+
       '<button class="m2-link" id="reset">↺ Réinitialiser</button></div>'+
       '<div class="m2-panel"><div class="m2-row"><div class="m2-progress m2-spread"><i style="width:'+(found/total*100)+'%"></i></div>'+
       '<span class="m2-count">'+found+' / '+total+' paires · '+errors+' erreur'+(errors>1?'s':'')+'</span></div>'+
+      '<div class="m2-row m2-stats">'+gm.hudHtml(pop)+'</div>'+
       '<div class="m2-pairs" style="margin-top:1rem"><div class="m2-paircol" id="left"></div><div class="m2-paircol" id="right"></div></div>'+
-      '<div class="m2-feedback '+(msg.indexOf('✔')===0?'ok':'')+'" id="fb">'+esc(msg)+'</div></div>';
+      '<div id="fb">'+M2.feedback(msg)+'</div></div>';
     root.querySelector('#reset').onclick=reset;
     var L=root.querySelector('#left'), R=root.querySelector('#right');
     pairs.forEach(function(p,i){
@@ -59,7 +63,7 @@
       b.innerHTML=(done[p.ext]?'<span class="m2-pair-number" style="background:'+colors[(done[p.ext]-1)%colors.length]+'">'+done[p.ext]+'</span> ':'')+
         '<span style="font-size:1.2rem">'+p.pic+'</span> '+esc(p.ext)+(done[p.ext]?' ✓':'');
       b.disabled=!!done[p.ext];
-      b.onclick=function(){if(done[p.ext])return;sel=i;msg='Extension '+p.ext+' sélectionnée : choisis maintenant son logiciel à droite.';render()};
+      b.onclick=function(){if(done[p.ext])return;sel=i;msg={ok:null,text:'Extension '+p.ext+' sélectionnée : choisis maintenant son logiciel à droite.'};render()};
       L.appendChild(b);
     });
     right.forEach(function(p,j){
@@ -73,17 +77,22 @@
       b.disabled=!!done[p.ext];
       b.onclick=function(){
         if(done[p.ext])return;
-        if(sel===null){msg='Commence par choisir une extension à gauche.';render();return}
+        if(sel===null){msg={ok:null,text:'Commence par choisir une extension à gauche.'};render();return}
         if(pairs[sel].ext===p.ext){
-          done[p.ext]=Object.keys(done).length+1;sel=null;msg='✔ '+p.why;render();return;
+          done[p.ext]=Object.keys(done).length+1;sel=null;
+          var finished=Object.keys(done).length===pairs.length;
+          msg={ok:true,text:p.why,badge:'Bonne réponse',anim:true};
+          gm.correct({final:finished});hudPop=true;
+          render();return;
         }
-        errors++;msg=pairs[sel].ext+' ne s\'ouvre pas avec '+p.app+'. Essaie une autre association.';
+        errors++;gm.wrong();
+        msg={ok:false,text:pairs[sel].ext+' ne s\'ouvre pas avec '+p.app+'. Essaie une autre association.',anim:true};
         render();
       };
       R.appendChild(b);
     });
   }
-  function reset(){sel=null;done={};errors=0;msg='Clique sur une extension, puis sur le logiciel qui sait l\'ouvrir.';render()}
+  function reset(){gm.reset();sel=null;done={};errors=0;hudPop=false;msg={ok:null,text:"Clique sur une extension, puis sur le logiciel qui sait l'ouvrir."};render()}
   render();
 })();
 </script>
