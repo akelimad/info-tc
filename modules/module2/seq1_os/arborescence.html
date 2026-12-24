@@ -78,12 +78,21 @@
       '<button class="m2-btn" id="a-copy">📄 Copier</button>'+
       '<button class="m2-btn" id="a-cut">✂️ Couper</button>'+
       '<button class="m2-btn" id="a-paste">📋 Coller</button>'+
-      '<button class="m2-btn" id="a-del">🗑️ Supprimer</button></div><div id="m2-action"></div>';
+      '<button class="m2-btn" id="a-del">🗑️ Supprimer</button></div>';
     return h;
   }
+  function toolbarTarget(){
+    if(s.sel)return s.sel;
+    if(s.path.length>1)return get(s.path,s.tree);
+    return null;
+  }
   function bindMain(){
-    root.querySelector('#a-new').onclick=function(){if(!s.sel||true){s.mode='new';renderAction()}};
-    root.querySelector('#a-ren').onclick=function(){if(!s.sel){fail('Sélectionne d\'abord un élément dans la liste.');render()}else{s.mode='rename';renderAction()}};
+    root.querySelector('#a-new').onclick=function(){openCreateModal()};
+    root.querySelector('#a-ren').onclick=function(){
+      var target=toolbarTarget();
+      if(!target){fail('Ouvre le dossier à renommer (ou sélectionne un fichier) puis clique sur Renommer.');render();return}
+      openRenameModal(target);
+    };
     root.querySelector('#a-copy').onclick=function(){
       if(!s.sel){fail('Sélectionne d\'abord un élément à copier.');render();return}
       s.clipboard={item:s.sel,source:s.path.slice(),mode:'copy'};
@@ -97,7 +106,11 @@
       render();
     };
     root.querySelector('#a-paste').onclick=function(){paste()};
-    root.querySelector('#a-del').onclick=function(){if(!s.sel){fail('Sélectionne d\'abord un élément à supprimer.');render()}else{s.mode='del';renderAction()}};
+    root.querySelector('#a-del').onclick=function(){
+      var target=toolbarTarget();
+      if(!target){fail('Ouvre le dossier à supprimer (ou sélectionne un fichier) puis clique sur Supprimer.');render();return}
+      openDeleteModal(target);
+    };
   }
   function paste(){
     if(!s.clipboard){fail('Rien n\'est prêt à être collé. Utilise d\'abord Copier ou Couper.');render();return}
@@ -126,53 +139,240 @@
     }
     s.sel=null;s.mode=null;check();render();
   }
-  function renderAction(){
-    var box=root.querySelector('#m2-action');if(!box)return;
-    if(!s.mode){box.innerHTML='';return}
-    if(s.mode==='new'){
-      box.innerHTML='<div class="m2-row"><input class="m2-input" id="v" placeholder="Nom du nouveau dossier" autofocus><button class="m2-btn primary" id="v-ok">Créer</button><button class="m2-btn" id="v-no">Annuler</button></div>';
-      var inp=box.querySelector('#v');inp.focus();
-      box.querySelector('#v-ok').onclick=function(){var n=inp.value.trim();action(function(){
-        if(!n){fail('Donne un nom au dossier.');s.clearMode=false;s.mode='new';return}
-        if(has(s.path,n,s.tree)){fail('Ce nom existe déjà dans ce dossier.');s.clearMode=false;s.mode='new';return}
-        get(s.path,s.tree).children.push(dir(n));ok('Dossier « '+n+' » créé dans '+s.path[s.path.length-1]+'.');
-      })};
-      inp.onkeydown=function(e){if(e.key==='Enter')box.querySelector('#v-ok').click()};
-    } else if(s.mode==='rename'){
-      box.innerHTML='<div class="m2-row"><span class="m2-hint">Renommer :</span><input class="m2-input" id="v" value="'+esc(s.sel.name)+'"><button class="m2-btn primary" id="v-ok">Valider</button><button class="m2-btn" id="v-no">Annuler</button></div>';
-      var inp2=box.querySelector('#v');inp2.focus();inp2.select();
-      box.querySelector('#v-ok').onclick=function(){var n=inp2.value.trim();action(function(){
-        if(!n){fail('Le nom ne peut pas être vide.');s.clearMode=false;s.clearSel=false;s.mode='rename';return}
-        if(has(s.path,n,s.tree)){fail('Ce nom existe déjà ici.');s.clearMode=false;s.clearSel=false;s.mode='rename';return}
-        var it=get(s.path,s.tree).children.filter(function(c){return c===s.sel})[0];
-        if(it){it.name=n;ok('Élément renommé en « '+n+' ».')}
-      })};
-      inp2.onkeydown=function(e){if(e.key==='Enter')box.querySelector('#v-ok').click()};
-    } else if(s.mode==='del'){
-      box.innerHTML='<div class="m2-feedback no"><b>Confirmer la suppression ?</b> « '+esc(s.sel.name)+' » sera retiré du dossier.</div>'+
-        '<div class="m2-row" style="margin-top:.7rem"><button class="m2-btn primary" id="v-ok">Confirmer</button><button class="m2-btn" id="v-no">Annuler</button></div>';
-      box.querySelector('#v-ok').onclick=function(){var nm=s.sel.name;action(function(){
-        var from=get(s.path,s.tree),idx=from.children.indexOf(s.sel);
-        if(idx>=0)from.children.splice(idx,1);ok('« '+nm+' » supprimé.');
-      })};
+  function locate(target){
+    var found=null;
+    (function walk(node,path){
+      for(var i=0;i<node.children.length;i++){
+        var c=node.children[i];
+        if(c===target){found={parent:node,parentPath:path};return}
+        if(c.type==='dir'){walk(c,path.concat(c.name));if(found)return}
+      }
+    })(s.tree,['Disque C:']);
+    return found;
+  }
+  function closeDeleteModal(restoreFocus){
+    var modal=document.getElementById('m2-del-modal');
+    if(modal){
+      if(modal._onKey)document.removeEventListener('keydown',modal._onKey);
+      modal.remove();
     }
-    if(box.querySelector('#v-no'))box.querySelector('#v-no').onclick=function(){s.mode=null;render()};
+    document.body.style.overflow='';
+    if(restoreFocus){
+      var b=root.querySelector('#a-del');
+      if(b)b.focus();
+    }
+  }
+  function openDeleteModal(target){
+    if(!target)return;
+    var loc=locate(target);
+    if(!loc)return;
+    closeDeleteModal();closeCreateModal();closeRenameModal();
+    var parent=loc.parent, parentPath=loc.parentPath;
+    var isDir=target.type==='dir', name=target.name;
+    var count=isDir?target.children.length:0;
+    var desc;
+    if(!isDir)desc='Le fichier sera retiré du dossier.';
+    else if(count===0)desc='Le dossier vide sera supprimé.';
+    else desc='Le dossier et tout son contenu ('+count+' élément'+(count>1?'s':'')+') seront supprimés.';
+    var overlay=document.createElement('div');
+    overlay.id='m2-del-modal';
+    overlay.className='m2-modal-overlay';
+    overlay.innerHTML='<div class="m2-modal" role="alertdialog" aria-modal="true" aria-labelledby="m2-del-title" aria-describedby="m2-del-desc">'+
+      '<div class="m2-modal-icon" aria-hidden="true">🗑️</div>'+
+      '<h3 id="m2-del-title">Supprimer '+(isDir?'le dossier ':'')+'« '+esc(name)+' » ?</h3>'+
+      '<p id="m2-del-desc" class="m2-hint">'+desc+'</p>'+
+      '<div class="m2-row m2-modal-actions"><button class="m2-btn" id="v-no" type="button">Annuler</button>'+
+      '<button class="m2-btn primary" id="v-ok" type="button">Confirmer</button></div></div>';
+    document.body.appendChild(overlay);
+    document.body.style.overflow='hidden';
+    var okBtn=overlay.querySelector('#v-ok'), noBtn=overlay.querySelector('#v-no');
+    function cancel(){closeDeleteModal(true)}
+    overlay.onclick=function(e){if(e.target===overlay)cancel()};
+    overlay._onKey=function(e){
+      if(e.key==='Escape'){e.preventDefault();cancel()}
+      else if(e.key==='Tab'){
+        e.preventDefault();
+        (document.activeElement===okBtn?noBtn:okBtn).focus();
+      }
+    };
+    document.addEventListener('keydown',overlay._onKey);
+    noBtn.onclick=cancel;
+    okBtn.onclick=function(){
+      closeDeleteModal();
+      action(function(){
+        var from=get(parentPath,s.tree)||parent,idx=from.children.indexOf(target);
+        if(idx>=0)from.children.splice(idx,1);
+        if(isDir){
+          var delPath=parentPath.concat(name);
+          if(s.path.length>=delPath.length&&delPath.every(function(seg,i){return s.path[i]===seg}))s.path=parentPath.slice();
+          if(s.clipboard){
+            var delStr=delPath.join('/'), src=s.clipboard.source.join('/');
+            if(s.clipboard.item===target||src===delStr||src.indexOf(delStr+'/')===0)s.clipboard=null;
+          }
+        }
+        ok(isDir?'Dossier « '+name+' » supprimé.':'« '+name+' » supprimé.');
+      });
+    };
+    noBtn.focus();
+  }
+  function closeCreateModal(restoreFocus){
+    var modal=document.getElementById('m2-new-modal');
+    if(modal){
+      if(modal._onKey)document.removeEventListener('keydown',modal._onKey);
+      modal.remove();
+    }
+    document.body.style.overflow='';
+    if(restoreFocus){var b=root.querySelector('#a-new');if(b)b.focus()}
+  }
+  function openCreateModal(){
+    var parent=get(s.path,s.tree);
+    if(!parent)return;
+    closeDeleteModal();closeCreateModal();closeRenameModal();
+    var parentPath=s.path.slice(), parentName=s.path[s.path.length-1];
+    var overlay=document.createElement('div');
+    overlay.id='m2-new-modal';
+    overlay.className='m2-modal-overlay';
+    overlay.innerHTML='<div class="m2-modal" role="dialog" aria-modal="true" aria-labelledby="m2-new-title">'+
+      '<div class="m2-modal-icon" aria-hidden="true">📁</div>'+
+      '<h3 id="m2-new-title">Nouveau dossier</h3>'+
+      '<p class="m2-hint">Dans le dossier « '+esc(parentName)+' ».</p>'+
+      '<form id="m2-new-form" novalidate>'+
+      '<input class="m2-input m2-modal-input" id="v" placeholder="Nom du nouveau dossier" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Nom du nouveau dossier">'+
+      '<div class="m2-modal-error" id="m2-new-err" role="alert"></div>'+
+      '<div class="m2-row m2-modal-actions"><button class="m2-btn" id="v-no" type="button">Annuler</button>'+
+      '<button class="m2-btn primary" id="v-ok" type="submit">Créer</button></div>'+
+      '</form></div>';
+    document.body.appendChild(overlay);
+    document.body.style.overflow='hidden';
+    var inp=overlay.querySelector('#v'), noBtn=overlay.querySelector('#v-no'), okBtn=overlay.querySelector('#v-ok');
+    var err=overlay.querySelector('#m2-new-err'), form=overlay.querySelector('#m2-new-form');
+    function cancel(){closeCreateModal(true)}
+    overlay.onclick=function(e){if(e.target===overlay)cancel()};
+    overlay._onKey=function(e){
+      if(e.key==='Escape'){e.preventDefault();cancel();return}
+      if(e.key==='Tab'){
+        var list=[inp,noBtn,okBtn], idx=list.indexOf(document.activeElement);
+        e.preventDefault();
+        if(e.shiftKey)list[(idx<=0?list.length:idx)-1].focus();
+        else list[(idx<0||idx===list.length-1)?0:idx+1].focus();
+      }
+    };
+    document.addEventListener('keydown',overlay._onKey);
+    noBtn.onclick=cancel;
+    form.onsubmit=function(e){
+      e.preventDefault();
+      var n=inp.value.trim();
+      if(!n){err.textContent='Donne un nom au dossier.';inp.focus();return}
+      if(has(parentPath,n,s.tree)){err.textContent='Ce nom existe déjà dans ce dossier.';inp.focus();inp.select();return}
+      closeCreateModal();
+      action(function(){
+        var p=get(parentPath,s.tree)||parent;
+        p.children.push(dir(n));
+        ok('Dossier « '+n+' » créé dans '+parentName+'.');
+      });
+    };
+    inp.oninput=function(){err.textContent=''};
+    inp.focus();
+  }
+  function closeRenameModal(restoreFocus){
+    var modal=document.getElementById('m2-ren-modal');
+    if(modal){
+      if(modal._onKey)document.removeEventListener('keydown',modal._onKey);
+      modal.remove();
+    }
+    document.body.style.overflow='';
+    if(restoreFocus){
+      var b=root.querySelector('#a-ren');
+      if(b)b.focus();
+    }
+  }
+  function openRenameModal(target){
+    var item=target;
+    if(!item)return;
+    var loc=locate(item);
+    if(!loc)return;
+    closeDeleteModal();closeCreateModal();closeRenameModal();
+    var isDir=item.type==='dir';
+    var parent=loc.parent, parentPath=loc.parentPath, parentName=parentPath[parentPath.length-1], oldName=item.name;
+    var overlay=document.createElement('div');
+    overlay.id='m2-ren-modal';
+    overlay.className='m2-modal-overlay';
+    overlay.innerHTML='<div class="m2-modal" role="dialog" aria-modal="true" aria-labelledby="m2-ren-title">'+
+      '<div class="m2-modal-icon" aria-hidden="true">✏️</div>'+
+      '<h3 id="m2-ren-title">Renommer '+(isDir?'le dossier ':'')+'« '+esc(oldName)+' »</h3>'+
+      '<p class="m2-hint">Dans le dossier « '+esc(parentName)+' ».</p>'+
+      '<form id="m2-ren-form" novalidate>'+
+      '<input class="m2-input m2-modal-input" id="v" value="'+esc(oldName)+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Nouveau nom">'+
+      '<div class="m2-modal-error" id="m2-ren-err" role="alert"></div>'+
+      '<div class="m2-row m2-modal-actions"><button class="m2-btn" id="v-no" type="button">Annuler</button>'+
+      '<button class="m2-btn primary" id="v-ok" type="submit">Valider</button></div>'+
+      '</form></div>';
+    document.body.appendChild(overlay);
+    document.body.style.overflow='hidden';
+    var inp=overlay.querySelector('#v'), noBtn=overlay.querySelector('#v-no'), okBtn=overlay.querySelector('#v-ok');
+    var err=overlay.querySelector('#m2-ren-err'), form=overlay.querySelector('#m2-ren-form');
+    function cancel(){closeRenameModal(true)}
+    overlay.onclick=function(e){if(e.target===overlay)cancel()};
+    overlay._onKey=function(e){
+      if(e.key==='Escape'){e.preventDefault();cancel();return}
+      if(e.key==='Tab'){
+        var list=[inp,noBtn,okBtn], idx=list.indexOf(document.activeElement);
+        e.preventDefault();
+        if(e.shiftKey)list[(idx<=0?list.length:idx)-1].focus();
+        else list[(idx<0||idx===list.length-1)?0:idx+1].focus();
+      }
+    };
+    document.addEventListener('keydown',overlay._onKey);
+    noBtn.onclick=cancel;
+    form.onsubmit=function(e){
+      e.preventDefault();
+      var n=inp.value.trim();
+      if(!n){err.textContent='Le nom ne peut pas être vide.';inp.focus();return}
+      var duplicate=parent.children.some(function(c){return c!==item&&c.name.toLowerCase()===n.toLowerCase()});
+      if(duplicate){err.textContent='Ce nom existe déjà ici.';inp.focus();inp.select();return}
+      if(n===oldName){closeRenameModal(true);return}
+      closeRenameModal();
+      action(function(){
+        var p=get(parentPath,s.tree)||parent;
+        if(p.children.indexOf(item)>=0){
+          item.name=n;
+          if(isDir){
+            var oldPath=parentPath.concat(oldName), newPath=parentPath.concat(n);
+            if(s.path.length>=oldPath.length&&oldPath.every(function(seg,i){return s.path[i]===seg}))s.path=newPath.concat(s.path.slice(oldPath.length));
+            if(s.clipboard){
+              var src=s.clipboard.source;
+              var inside=src.length>=oldPath.length&&oldPath.every(function(seg,i){return src[i]===seg});
+              if(inside)s.clipboard.source=newPath.concat(src.slice(oldPath.length));
+            }
+          }
+          ok(isDir?'Dossier renommé en « '+n+' » (dans '+parentName+').':'Élément renommé en « '+n+' ».');
+        }
+      });
+    };
+    inp.oninput=function(){err.textContent=''};
+    inp.focus();inp.select();
+  }
+  function resetAll(){
+    closeDeleteModal();closeCreateModal();closeRenameModal();
+    s={tree:initialTree(),path:['Disque C:'],sel:null,mode:null,clipboard:null,mission:0,finalOk:false,msg:null};
+    render();
   }
 
   function render(){
+    closeDeleteModal();closeCreateModal();closeRenameModal();
     if(s.mission>=missions.length){
       root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Module 2 • Séquence 1</div><div class="m2-title">Explorateur de fichiers</div></div><a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
         '<div class="m2-panel m2-center"><div class="m2-big-emoji">🏆</div><p class="m2-tag" style="margin:.8rem 0">7 / 7 missions réussies</p>'+
         '<h2 style="font-size:1.4rem">Tu maîtrises l\'arborescence !</h2>'+
         '<p class="m2-hint" style="margin:.8rem 0 1.3rem">Tu sais créer, copier, couper, coller, renommer, supprimer et retrouver le chemin d\'un fichier. Copier conserve l\'original ; Couper puis Coller déplace l\'élément.</p>'+
         '<div class="m2-row" style="justify-content:center"><button class="m2-btn" id="restart">↺ Recommencer</button><a class="m2-btn primary" href="extensions.html">Activité suivante ➔</a></div></div>';
-      root.querySelector('#restart').onclick=function(){s={tree:initialTree(),path:['Disque C:'],sel:null,mode:null,clipboard:null,mission:0,finalOk:false,msg:null};render()};
+      root.querySelector('#restart').onclick=resetAll;
       return;
     }
     var folder=get(s.path,s.tree), all=allFolders(s.tree);
     root.innerHTML='<div class="m2-head"><div><div class="m2-tag">Activité 3 • Simulateur guidé</div><div class="m2-title">Explorateur de fichiers : 7 missions</div>'+
-      '<p class="m2-sub">Clique sur un dossier pour l\'ouvrir, puis sur un fichier pour le sélectionner. Choisis l’action adaptée pour copier ou déplacer un fichier, puis colle-le dans le dossier de destination.</p></div>'+
-      '<a class="m2-link" href="index.html">⬅ Séquence</a></div>'+
+      '<p class="m2-sub">Clique sur un dossier pour l\'ouvrir, puis sur un fichier pour le sélectionner. Les boutons Renommer et Supprimer du bas agissent sur le fichier sélectionné, ou sur le dossier ouvert si aucun fichier n\'est sélectionné (reclique sur un fichier sélectionné pour le désélectionner). Choisis l’action adaptée pour copier ou déplacer un fichier, puis colle-le dans le dossier de destination.</p></div>'+
+      '<div class="m2-row m2-head-actions"><button class="m2-link" id="reset-run" type="button">↺ Recommencer</button><a class="m2-link" href="index.html">⬅ Séquence</a></div></div>'+
       '<div class="m2-panel"><div class="m2-row"><div class="m2-progress m2-spread"><i style="width:'+(s.mission/7*100)+'%"></i></div><span class="m2-count">'+s.mission+' / 7 missions</span></div>'+
       '<div style="margin-top:.9rem">'+missionList()+'</div></div>'+
       (s.msg?'<div class="m2-feedback '+(s.msg.ok?'ok':'no')+'">'+esc(s.msg.text)+'</div>':'')+
@@ -195,11 +395,12 @@
       b.innerHTML='<span class="ico">'+(c.type==='dir'?'📁':icon(c.name))+'</span><span>'+esc(c.name)+'</span><span class="ext">'+(c.type==='dir'?'dossier':ext(c.name))+'</span>';
       b.onclick=function(){
         if(c.type==='dir'){s.path=s.path.concat(c.name);s.sel=null;s.mode=null;check();render()}
-        else{s.sel=c;s.mode=null;render()}
+        else{s.sel=(s.sel===c?null:c);s.mode=null;render()}
       };lw.appendChild(b);
     });
     root.querySelector('#up').onclick=function(){if(s.path.length>1){s.path=s.path.slice(0,-1);s.sel=null;s.mode=null;render()}};
-    bindMain();renderAction();
+    root.querySelector('#reset-run').onclick=resetAll;
+    bindMain();
     if(s.mission===6)root.querySelector('#final-ok').onclick=function(){
       var v=root.querySelector('#final').value;
       var n=norm(v).replace(/["']/g,'');

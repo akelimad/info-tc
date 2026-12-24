@@ -133,6 +133,7 @@ html,body{
 .m2-tree div.on{background:rgba(232,185,35,.14);color:var(--m2-accent)}
 .m2-tree div:hover{color:var(--m2-txt)}
 .m2-crumb{font-size:.86rem;color:var(--m2-muted);margin-bottom:.6rem;word-break:break-all}
+.m2-head-actions{gap:.5rem}
 .m2-item{display:flex;align-items:center;gap:.6rem;width:100%;padding:.55rem .7rem;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--m2-txt);font:500 .95rem/1.3 system-ui,sans-serif;text-align:left;cursor:pointer}
 .m2-item:hover{background:var(--m2-card)}
 .m2-item.on{border-color:var(--m2-accent);background:rgba(232,185,35,.1)}
@@ -169,6 +170,21 @@ html,body{
 .m2-page p{margin:.6rem 0}
 .m2-page .inserted{margin-top:1rem;padding:.8rem;border:1px dashed #999;border-radius:4px;text-align:center;color:#555}
 
+/* ---- Fenêtre de confirmation (popup centrée) ---- */
+.m2-modal-overlay{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(8,12,18,.62)}
+.m2-modal{width:100%;max-width:420px;padding:1.4rem 1.25rem 1.25rem;border:1px solid var(--m2-line);border-radius:14px;background:var(--m2-card);color:var(--m2-txt);text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.35)}
+html[data-theme="light"] .m2-modal{box-shadow:0 18px 45px rgba(15,23,42,.18)}
+.m2-modal-icon{font-size:2.2rem;line-height:1;margin-bottom:.5rem}
+.m2-modal h3{margin:0 0 .45rem;font-size:1.15rem;font-weight:800;line-height:1.35;color:var(--m2-txt);overflow-wrap:anywhere}
+.m2-modal .m2-hint{margin:0}
+.m2-modal-input{width:100%;margin-top:.9rem;text-align:left}
+.m2-modal-input::placeholder{color:var(--m2-muted);opacity:.85}
+.m2-modal-error{margin-top:.55rem;color:var(--m2-bad);font-size:.86rem;line-height:1.4;text-align:left}
+.m2-modal-error:empty{display:none}
+.m2-modal-actions{margin-top:1.1rem;justify-content:center}
+.m2-modal-actions .m2-btn{min-width:120px;flex:0 1 auto}
+@media(max-width:420px){.m2-modal-actions .m2-btn{flex:1 1 0}}
+
 /* ---- Simulateur Excel ---- */
 .m2-sheet{overflow-x:auto;border:1px solid var(--m2-line);border-radius:8px;background:var(--m2-bg)}
 .m2-sheet table{border-collapse:collapse;width:100%;font:500 .9rem/1.2 system-ui,sans-serif;min-width:560px}
@@ -189,6 +205,8 @@ html,body{
   .m2-wrap{padding:.75rem .75rem 1.5rem}
   .m2-head{align-items:flex-start}
   .m2-head>.m2-link{width:100%;justify-content:center}
+  .m2-head-actions{width:100%}
+  .m2-head-actions>.m2-link{flex:1;justify-content:center}
   .m2-explorer,.m2-pairs{grid-template-columns:1fr}
   .m2-page{padding:1.2rem}
   .m2-title{font-size:1.45rem}
