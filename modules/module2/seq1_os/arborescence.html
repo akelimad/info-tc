@@ -27,7 +27,7 @@
       file('rapport.docx'), file('notes.txt')
     ]),
     dir('Images',[file('photo.jpg'),file('logo.png')]),
-    dir('Téléchargements',[file('exercice.xlsx')])
+    dir('Téléchargements',[dir('Exercices',[file('ex1.xlsx')])])
   ])}
 
   function get(path,tree){var n=tree;for(var i=1;i<path.length;i++){n=n.children.filter(function(c){return c.type==='dir'&&c.name===path[i]})[0];if(!n)return null}return n}
@@ -49,7 +49,7 @@
     {label:'Déplace « rapport.docx » dans le dossier Devoirs',test:function(s){return !has(['Disque C:','Documents'],'rapport.docx',s.tree)&&has(['Disque C:','Documents','Devoirs'],'rapport.docx',s.tree)}},
     {label:'Renomme « photo.jpg » en « paysage.jpg » (dans Images)',test:function(s){return has(['Disque C:','Images'],'paysage.jpg',s.tree)}},
     {label:'Supprime « notes.txt » du dossier Documents',test:function(s){return !has(['Disque C:','Documents'],'notes.txt',s.tree)}},
-    {label:'Écris le chemin Windows complet de « exercice.xlsx »',test:function(s){return s.finalOk}}
+    {label:'Écris le chemin Windows complet de « ex1.xlsx »',test:function(s){return s.finalOk}}
   ];
 
   var reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -475,7 +475,7 @@
       feedbackHtml()+
       '<div class="m2-panel"><div class="m2-row" style="margin-bottom:.8rem"><button class="m2-btn" id="up">⬆ Dossier parent</button><span class="m2-spread"></span><span class="m2-hint">Emplacement : <span class="m2-cellref">'+esc(s.path.join(' › '))+'</span></span></div>'+
       '<div class="m2-explorer"><div class="m2-tree" id="tree"></div><div><div class="m2-list" id="list"></div>'+actionZone()+'</div></div></div>'+
-      (s.mission===6?'<div class="m2-panel"><div class="m2-tag">Dernière mission</div><div class="m2-q">Écris le chemin complet du fichier <span class="m2-cellref">exercice.xlsx</span>, depuis la racine du disque.</div>'+
+      (s.mission===6?'<div class="m2-panel"><div class="m2-tag">Dernière mission</div><div class="m2-q">Écris le chemin complet du fichier <span class="m2-cellref">ex1.xlsx</span>, depuis la racine du disque.</div>'+
         '<div class="m2-row"><input class="m2-input m2-spread" id="final" placeholder="Ex. : E:\\path\\to\\file"><button class="m2-btn primary" id="final-ok">Vérifier</button></div>'+
         '<p class="m2-hint" style="margin-top:.6rem">Astuce : écris le chemin complet en partant de la lettre du disque. Exemple : <span class="m2-cellref">E:\\path\\to\\file</span>.</p></div>':'');
 
@@ -501,7 +501,7 @@
     if(s.mission===6)root.querySelector('#final-ok').onclick=function(){
       var v=root.querySelector('#final').value;
       var n=norm(v).replace(/["']/g,'');
-      if(n==='c:\\telechargements\\exercice.xlsx'||n==='disquec:\\telechargements\\exercice.xlsx'){
+      if(n==='c:\\telechargements\\exercices\\ex1.xlsx'||n==='disquec:\\telechargements\\exercices\\ex1.xlsx'){
         s.finalOk=true;s.msg=null;check();render();
       }else{
         fail('Ce chemin ne mène pas au fichier. Repère-le dans l\'arborescence à gauche.');
